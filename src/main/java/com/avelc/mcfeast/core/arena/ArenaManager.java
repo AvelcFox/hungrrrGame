@@ -22,13 +22,13 @@ public class ArenaManager {
 
     public ServerWorld getLobbyWorld() {
         HungerGamesConfig cfg = ConfigManager.getConfig();
-        String dim = cfg.lobbyDimension != null ? cfg.lobbyDimension : "minecraft:overworld";
+        String dim = cfg.lobbyDimension != null ? cfg.lobbyDimension : "mcfeast:lobby";
         return resolveWorld(dim, server.getOverworld());
     }
 
     public ServerWorld getGameWorld() {
         HungerGamesConfig cfg = ConfigManager.getConfig();
-        String dim = cfg.gameDimension != null ? cfg.gameDimension : "minecraft:overworld";
+        String dim = cfg.gameDimension != null ? cfg.gameDimension : "mcfeast:arena";
         return resolveWorld(dim, server.getOverworld());
     }
 

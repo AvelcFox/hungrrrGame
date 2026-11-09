@@ -325,10 +325,10 @@ public class HungerGamesCommand {
 
         SpawnPoint lobbySpawn = (game != null && game.getConfig().lobbySpawn != null)
                 ? game.getConfig().lobbySpawn
-                : new SpawnPoint(0, 100, 0, 0, 0, "minecraft:overworld");
+                : new SpawnPoint(0, 5, 0, 0, 0, "mcfeast:lobby");
 
         lobbySpawn.teleport(player);
-        player.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+        player.changeGameMode(net.minecraft.world.GameMode.ADVENTURE);
         player.sendMessage(Text.literal("Вы телепортированы в Лобби.").formatted(Formatting.GREEN), false);
         return 1;
     }

@@ -1,7 +1,7 @@
 {
-  "lobbyDimension": "minecraft:overworld",
-  "lobbySpawn": { "x": 0.0, "y": 100.0, "z": 0.0, "yaw": 0.0, "pitch": 0.0, "dimension": "minecraft:overworld" },
-  "gameDimension": "minecraft:overworld",
+  "lobbyDimension": "mcfeast:lobby",
+  "lobbySpawn": { "x": 0.0, "y": 5.0, "z": 0.0, "yaw": 0.0, "pitch": 0.0, "dimension": "mcfeast:lobby" },
+  "gameDimension": "mcfeast:arena",
   "gameNetherDimension": "minecraft:the_nether",
   "centerX": 0.0,
   "centerZ": 0.0,

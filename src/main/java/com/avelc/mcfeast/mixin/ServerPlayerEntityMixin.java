@@ -1,9 +1,14 @@
 package com.avelc.mcfeast.mixin;
 
 import com.avelc.mcfeast.core.game.GameManager;
+import com.avelc.mcfeast.game.hg.HungerGamesGame;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.world.TeleportTarget;
-import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -14,11 +19,30 @@ public abstract class ServerPlayerEntityMixin {
 
     @Inject(method = "teleportTo", at = @At("HEAD"), cancellable = true)
     private void mcfeast$onTeleportTo(TeleportTarget target, CallbackInfoReturnable<ServerPlayerEntity> cir) {
-        if (target != null && target.world().getRegistryKey() == World.NETHER) {
-            ServerPlayerEntity self = (ServerPlayerEntity) (Object) this;
-            GameManager gm = GameManager.getInstance();
-            if (gm != null && gm.handlePlayerPortal(self)) {
+        if (target == null) return;
+
+        ServerPlayerEntity self = (ServerPlayerEntity) (Object) this;
+        GameManager gm = GameManager.getInstance();
+        if (gm == null) return;
+
+        if (gm.getActiveGame() instanceof HungerGamesGame hg) {
+            ServerWorld targetWorld = target.world();
+            boolean isLobby = hg.getArenaManager().isLobbyWorld(targetWorld);
+
+            // 1. Without active game, completely forbid leaving the Lobby dimension
+            if (!hg.isRunning() && !isLobby) {
+                self.sendMessage(Text.literal("⛔ Доступ в другие миры заблокирован! Игра не запущена.")
+                        .formatted(Formatting.RED, Formatting.BOLD), true);
+                self.playSoundToPlayer(SoundEvents.BLOCK_CHEST_LOCKED, SoundCategory.PLAYERS, 1.0f, 0.8f);
                 cir.setReturnValue(self);
+                return;
+            }
+
+            // 2. When game is active, check Nether portal access
+            if (hg.isRunning() && hg.getArenaManager().isNetherWorld(targetWorld)) {
+                if (gm.handlePlayerPortal(self)) {
+                    cir.setReturnValue(self);
+                }
             }
         }
     }

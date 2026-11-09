@@ -82,6 +82,8 @@ public class CountdownPhase implements GamePhase {
                 player.getHungerManager().setFoodLevel(10);
             } else {
                 player.changeGameMode(GameMode.SPECTATOR);
+                SpawnPoint arenaSpectator = new SpawnPoint(game.getConfig().centerX, 120, game.getConfig().centerZ, 0, 0, game.getConfig().gameDimension);
+                arenaSpectator.teleport(player);
             }
         }
 
