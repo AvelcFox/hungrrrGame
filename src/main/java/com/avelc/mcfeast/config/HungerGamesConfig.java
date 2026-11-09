@@ -24,6 +24,13 @@ public class HungerGamesConfig {
     public boolean serverReplayModuleEnabled = true;
     public boolean polymerModuleEnabled = false;
 
+    // Replay options: "ARENA_CHUNKS" (1 unified arena file), "MASTER_CAMERA" (1 spectator bot file), "ALL_PLAYERS" (32 POV files), "HYBRID"
+    public String replayMode = "ARENA_CHUNKS";
+    public String replayMasterName = "Feast_Match";
+    public String cameraBotName = "FeastCamera";
+    public int cameraBotY = 150;
+    public boolean autoConfigureServerReplay = true;
+
     public Map<String, TeamConfig> teams = new LinkedHashMap<>();
 
     public static class TeamConfig {
