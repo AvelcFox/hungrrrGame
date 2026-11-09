@@ -53,6 +53,10 @@ public class HungerGamesCommand {
                 .then(CommandManager.literal("leader")
                         .then(CommandManager.argument("player", EntityArgumentType.player())
                                 .executes(ctx -> executeLeader(ctx.getSource(), EntityArgumentType.getPlayer(ctx, "player")))))
+                .then(CommandManager.literal("setlobbyspawn")
+                        .executes(ctx -> executeSetLobbySpawn(ctx.getSource())))
+                .then(CommandManager.literal("setcenter")
+                        .executes(ctx -> executeSetCenter(ctx.getSource())))
                 .then(CommandManager.literal("setspawn")
                         .then(CommandManager.argument("team", StringArgumentType.word())
                                 .suggests((ctx, builder) -> {
@@ -88,6 +92,13 @@ public class HungerGamesCommand {
         dispatcher.register(CommandManager.literal("hgstop")
                 .requires(source -> source.hasPermissionLevel(2))
                 .executes(ctx -> executeStop(ctx.getSource())));
+
+        // Player /lobby command (available to all players)
+        dispatcher.register(CommandManager.literal("lobby")
+                .executes(ctx -> executeLobby(ctx.getSource())));
+
+        dispatcher.register(CommandManager.literal("spawn")
+                .executes(ctx -> executeLobby(ctx.getSource())));
     }
 
     private static HungerGamesGame getGame() {
@@ -253,6 +264,72 @@ public class HungerGamesCommand {
 
         source.sendMessage(Text.literal(String.format("Точка спавна #%d для команды %s установлена!", slot, team.getDisplayName()))
                 .formatted(Formatting.GREEN));
+        return 1;
+    }
+
+    private static int executeSetLobbySpawn(ServerCommandSource source) {
+        HungerGamesGame game = getGame();
+        if (game == null) return 0;
+
+        ServerPlayerEntity player = source.getPlayer();
+        if (player == null) {
+            source.sendError(Text.literal("Только игрок может устанавливать точку спавна лобби."));
+            return 0;
+        }
+
+        SpawnPoint sp = SpawnPoint.fromPlayer(player);
+        game.getConfig().lobbySpawn = sp;
+        game.getConfig().lobbyDimension = sp.getDimension();
+        ConfigManager.saveConfig();
+
+        source.sendMessage(Text.literal("Точка спавна Лобби успешно установлена в измерении " + sp.getDimension())
+                .formatted(Formatting.GREEN));
+        return 1;
+    }
+
+    private static int executeSetCenter(ServerCommandSource source) {
+        HungerGamesGame game = getGame();
+        if (game == null) return 0;
+
+        ServerPlayerEntity player = source.getPlayer();
+        if (player == null) {
+            source.sendError(Text.literal("Только игрок может устанавливать центр арены."));
+            return 0;
+        }
+
+        game.getConfig().centerX = player.getX();
+        game.getConfig().centerZ = player.getZ();
+        game.getConfig().gameDimension = player.getServerWorld().getRegistryKey().getValue().toString();
+        ConfigManager.saveConfig();
+
+        source.sendMessage(Text.literal(String.format("Центр арены установлен: [%.1f, %.1f] в мире %s",
+                player.getX(), player.getZ(), game.getConfig().gameDimension)).formatted(Formatting.GREEN));
+        return 1;
+    }
+
+    private static int executeLobby(ServerCommandSource source) {
+        ServerPlayerEntity player = source.getPlayer();
+        if (player == null) {
+            source.sendError(Text.literal("Только игрок может телепортироваться в лобби."));
+            return 0;
+        }
+
+        HungerGamesGame game = getGame();
+        if (game != null && game.isRunning()) {
+            GameTeam team = game.getTeamManager().getPlayerTeam(player);
+            if (team != null && !player.isSpectator()) {
+                source.sendError(Text.literal("Вы находитесь в активной игре! Для выхода используйте /hg leave."));
+                return 0;
+            }
+        }
+
+        SpawnPoint lobbySpawn = (game != null && game.getConfig().lobbySpawn != null)
+                ? game.getConfig().lobbySpawn
+                : new SpawnPoint(0, 100, 0, 0, 0, "minecraft:overworld");
+
+        lobbySpawn.teleport(player);
+        player.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+        player.sendMessage(Text.literal("Вы телепортированы в Лобби.").formatted(Formatting.GREEN), false);
         return 1;
     }
 

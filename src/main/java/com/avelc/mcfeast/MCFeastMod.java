@@ -81,11 +81,20 @@ public class MCFeastMod implements ModInitializer {
         });
 
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
-            if (entity instanceof ServerPlayerEntity victim && source.getAttacker() instanceof ServerPlayerEntity attacker) {
-                boolean blockDamage = gameManager.handlePlayerAttack(attacker, victim);
-                if (blockDamage) {
-                    attacker.sendMessage(Text.literal("🛡 PvP отключено на этапе мирного развития!").formatted(Formatting.RED), true);
-                    return false;
+            if (entity instanceof ServerPlayerEntity victim) {
+                // Protect Lobby world: no PvP or damage allowed in Lobby
+                if (gameManager.getActiveGame() instanceof HungerGamesGame hg) {
+                    if (hg.getArenaManager().isLobbyWorld(victim.getServerWorld())) {
+                        return false;
+                    }
+                }
+
+                if (source.getAttacker() instanceof ServerPlayerEntity attacker) {
+                    boolean blockDamage = gameManager.handlePlayerAttack(attacker, victim);
+                    if (blockDamage) {
+                        attacker.sendMessage(Text.literal("🛡 PvP отключено на этапе мирного развития!").formatted(Formatting.RED), true);
+                        return false;
+                    }
                 }
             }
             return true;

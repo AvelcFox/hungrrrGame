@@ -5,6 +5,12 @@ import com.avelc.mcfeast.core.arena.SpawnPoint;
 import java.util.*;
 
 public class HungerGamesConfig {
+    // Multi-World Architecture: Default Overworld is the Lobby, Arena is the Game World
+    public String lobbyDimension = "minecraft:overworld";
+    public SpawnPoint lobbySpawn = new SpawnPoint(0.0, 100.0, 0.0, 0.0f, 0.0f, "minecraft:overworld");
+    public String gameDimension = "minecraft:overworld"; // can be custom dimension, e.g. "mcfeast:arena"
+    public String gameNetherDimension = "minecraft:the_nether";
+
     public double centerX = 0.0;
     public double centerZ = 0.0;
     public double startSize = 5000.0;

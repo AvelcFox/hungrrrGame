@@ -179,8 +179,9 @@ public class ServerReplayModule implements GameModule {
         int toChunkX = (int) Math.ceil((cx + radius) / 16.0);
         int toChunkZ = (int) Math.ceil((cz + radius) / 16.0);
 
-        String cmd = String.format("replay start chunks from %d %d to %d %d in minecraft:overworld named %s",
-                fromChunkX, fromChunkZ, toChunkX, toChunkZ, recordingName);
+        String dim = cfg.gameDimension != null ? cfg.gameDimension : "minecraft:overworld";
+        String cmd = String.format("replay start chunks from %d %d to %d %d in %s named %s",
+                fromChunkX, fromChunkZ, toChunkX, toChunkZ, dim, recordingName);
         LOGGER.info("Executing unified chunk replay command: /{}", cmd);
         executeServerCommand(srv, cmd);
     }
@@ -198,8 +199,9 @@ public class ServerReplayModule implements GameModule {
         int cy = cfg.cameraBotY;
         int cz = (int) cfg.centerZ;
 
+        String dim = cfg.gameDimension != null ? cfg.gameDimension : "minecraft:overworld";
         // Spawn fake spectator camera (supports Carpet or standard player bot command)
-        executeServerCommand(srv, String.format("player %s spawn at %d %d %d in minecraft:overworld", bot, cx, cy, cz));
+        executeServerCommand(srv, String.format("player %s spawn at %d %d %d in %s", bot, cx, cy, cz, dim));
         executeServerCommand(srv, String.format("gamemode spectator %s", bot));
         executeServerCommand(srv, String.format("replay start players %s", bot));
     }

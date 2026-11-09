@@ -121,7 +121,7 @@ public class HungerGamesGame extends AbstractGame {
 
         arenaManager.resetBorder();
 
-        SpawnPoint lobbySpawn = new SpawnPoint(config.centerX, 100, config.centerZ);
+        SpawnPoint lobbySpawn = config.lobbySpawn != null ? config.lobbySpawn : new SpawnPoint(0, 100, 0, 0, 0, config.lobbyDimension);
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             player.removeStatusEffect(StatusEffects.SLOWNESS);
             player.removeStatusEffect(StatusEffects.JUMP_BOOST);
@@ -131,9 +131,19 @@ public class HungerGamesGame extends AbstractGame {
         }
 
         hudManager.hideBossBar();
-        hudManager.broadcast(Text.literal("§cИгра остановлена. Все игроки телепортированы на спавн."));
+        hudManager.broadcast(Text.literal("§cИгра остановлена. Все игроки телепортированы в Лобби."));
 
         moduleManager.onGameStop(this);
+    }
+
+    @Override
+    public void onPlayerJoin(ServerPlayerEntity player) {
+        super.onPlayerJoin(player);
+        if (!isRunning()) {
+            SpawnPoint lobbySpawn = config.lobbySpawn != null ? config.lobbySpawn : new SpawnPoint(0, 100, 0, 0, 0, config.lobbyDimension);
+            lobbySpawn.teleport(player);
+            player.changeGameMode(GameMode.SURVIVAL);
+        }
     }
 
     @Override
