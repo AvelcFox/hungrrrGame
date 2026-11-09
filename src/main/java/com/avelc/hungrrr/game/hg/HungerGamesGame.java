@@ -1,0 +1,191 @@
+package com.avelc.hungrrr.game.hg;
+
+import com.avelc.hungrrr.config.ConfigManager;
+import com.avelc.hungrrr.config.HungerGamesConfig;
+import com.avelc.hungrrr.core.arena.SpawnPoint;
+import com.avelc.hungrrr.core.game.AbstractGame;
+import com.avelc.hungrrr.core.game.GameState;
+import com.avelc.hungrrr.core.module.ModuleManager;
+import com.avelc.hungrrr.core.team.GameTeam;
+import com.avelc.hungrrr.game.hg.mechanics.CompassTracker;
+import com.avelc.hungrrr.game.hg.mechanics.LeaderMechanic;
+import com.avelc.hungrrr.game.hg.mechanics.NetherPortalBlocker;
+import com.avelc.hungrrr.game.hg.phases.CountdownPhase;
+import com.avelc.hungrrr.game.hg.phases.GracePhase;
+import com.avelc.hungrrr.game.hg.phases.NetherOpenPhase;
+import com.avelc.hungrrr.game.hg.phases.SuddenDeathPhase;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Hand;
+import net.minecraft.world.GameMode;
+import net.minecraft.world.GameRules;
+
+import java.util.Map;
+
+public class HungerGamesGame extends AbstractGame {
+    private final HungerGamesConfig config;
+    private final LeaderMechanic leaderMechanic;
+    private final CompassTracker compassTracker;
+    private final NetherPortalBlocker portalBlocker;
+
+    public HungerGamesGame(MinecraftServer server, ModuleManager moduleManager) {
+        super("hg", "Hunger Games", server, moduleManager);
+        this.config = ConfigManager.getConfig();
+        this.leaderMechanic = new LeaderMechanic(this);
+        this.compassTracker = new CompassTracker(this);
+        this.portalBlocker = new NetherPortalBlocker(this);
+
+        initTeamsFromConfig();
+    }
+
+    public HungerGamesConfig getConfig() {
+        return config;
+    }
+
+    public LeaderMechanic getLeaderMechanic() {
+        return leaderMechanic;
+    }
+
+    public void initTeamsFromConfig() {
+        for (Map.Entry<String, HungerGamesConfig.TeamConfig> entry : config.teams.entrySet()) {
+            String id = entry.getKey();
+            HungerGamesConfig.TeamConfig tc = entry.getValue();
+            Formatting color = parseColor(tc.color);
+
+            GameTeam team = teamManager.getTeam(id);
+            if (team == null) {
+                team = new GameTeam(id, tc.displayName, color);
+                teamManager.registerTeam(team);
+            } else {
+                team.setDisplayName(tc.displayName);
+                team.setColor(color);
+            }
+
+            for (int i = 0; i < tc.spawns.size(); i++) {
+                team.setSpawn(i, tc.spawns.get(i));
+            }
+        }
+    }
+
+    private Formatting parseColor(String colorName) {
+        if (colorName == null) return Formatting.WHITE;
+        try {
+            return Formatting.valueOf(colorName.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return Formatting.WHITE;
+        }
+    }
+
+    @Override
+    public void start() {
+        if (isRunning()) {
+            return;
+        }
+
+        // Validate that each team with players has a leader
+        for (GameTeam team : teamManager.getAllTeams()) {
+            if (!team.getMemberUuids().isEmpty() && !team.hasLeader()) {
+                hudManager.broadcast(Text.literal("§cОШИБКА: У команды " + team.getDisplayName() + " нет лидера!"));
+                return;
+            }
+        }
+
+        phaseManager.clearPhases();
+        leaderMechanic.clearAllRespawns();
+
+        int pvpSec = config.debugMode ? config.debugPhaseSeconds : config.pvpTimeSeconds;
+        int netherSec = config.debugMode ? config.debugPhaseSeconds : config.netherOpenTimeSeconds;
+
+        phaseManager.addPhase(new CountdownPhase(this));
+        phaseManager.addPhase(new GracePhase(this, pvpSec));
+        phaseManager.addPhase(new NetherOpenPhase(this, netherSec));
+        phaseManager.addPhase(new SuddenDeathPhase(this));
+
+        moduleManager.onGameStart(this);
+        phaseManager.start();
+    }
+
+    @Override
+    public void stop() {
+        state = GameState.STOPPED;
+        phaseManager.clearPhases();
+        leaderMechanic.clearAllRespawns();
+
+        // Restore game rules
+        server.getGameRules().get(GameRules.DO_IMMEDIATE_RESPAWN).set(false, server);
+        server.getGameRules().get(GameRules.KEEP_INVENTORY).set(false, server);
+
+        // Reset world border
+        arenaManager.resetBorder();
+
+        // Clean effects and reset players to center
+        SpawnPoint lobbySpawn = new SpawnPoint(config.centerX, 100, config.centerZ);
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            player.removeStatusEffect(StatusEffects.SLOWNESS);
+            player.removeStatusEffect(StatusEffects.JUMP_BOOST);
+            player.removeStatusEffect(StatusEffects.MINING_FATIGUE);
+            player.changeGameMode(GameMode.SURVIVAL);
+            lobbySpawn.teleport(player);
+        }
+
+        hudManager.hideBossBar();
+        hudManager.broadcast(Text.literal("§cИгра остановлена. Все игроки телепортированы на спавн."));
+
+        moduleManager.onGameStop(this);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        leaderMechanic.tick();
+    }
+
+    @Override
+    public void onPlayerDeath(ServerPlayerEntity player) {
+        leaderMechanic.handleDeath(player);
+    }
+
+    @Override
+    public boolean onPlayerUseItem(ServerPlayerEntity player, ItemStack stack, Hand hand) {
+        return compassTracker.handleUseItem(player, stack, hand);
+    }
+
+    @Override
+    public boolean onPlayerPortal(ServerPlayerEntity player) {
+        return portalBlocker.handlePortal(player);
+    }
+
+    public void handleVictory(GameTeam winningTeam) {
+        state = GameState.ENDING;
+
+        Text winTitle = Text.literal("ПОБЕДА!").formatted(Formatting.GOLD, Formatting.BOLD);
+        Text winSubtitle = Text.literal("Команда ").formatted(Formatting.YELLOW)
+                .append(Text.literal(winningTeam.getDisplayName()).formatted(winningTeam.getColor(), Formatting.BOLD))
+                .append(Text.literal(" победила!"));
+
+        hudManager.broadcastTitle(winTitle, winSubtitle, 10, 100, 20);
+        hudManager.broadcast(Text.literal("\n§6§l🏆 ПОБЕДА КОМАНДЫ ")
+                .append(Text.literal(winningTeam.getDisplayName()).formatted(winningTeam.getColor(), Formatting.BOLD))
+                .append(Text.literal("! ПОЗДРАВЛЯЕМ!\n")));
+
+        hudManager.playSound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 1.0f, 1.0f);
+
+        stop();
+    }
+
+    public void handleDraw() {
+        state = GameState.ENDING;
+        hudManager.broadcastTitle(
+                Text.literal("НИЧЬЯ!").formatted(Formatting.GRAY, Formatting.BOLD),
+                Text.literal("Все команды выбыли").formatted(Formatting.WHITE),
+                10, 80, 20
+        );
+        stop();
+    }
+}
