@@ -34,8 +34,11 @@ public class CompassTracker {
             if (leader != null && !leader.isSpectator()) {
                 BlockPos targetPos = leader.getBlockPos();
                 updateCompassTarget(stack, leader.getServerWorld().getRegistryKey(), targetPos);
-                player.sendMessage(Text.literal("✦ Компас указывает на лидера: ").formatted(Formatting.GREEN)
-                        .append(Text.literal(leader.getName().getString()).formatted(Formatting.YELLOW, Formatting.BOLD)), true);
+                int dist = (int) Math.sqrt(player.squaredDistanceTo(leader));
+                int hp = (int) leader.getHealth();
+                player.sendMessage(Text.literal("✦ Компас -> Лидер: ").formatted(Formatting.GREEN)
+                        .append(Text.literal(leader.getName().getString()).formatted(Formatting.YELLOW, Formatting.BOLD))
+                        .append(Text.literal(String.format(" [%dм | %d HP]", dist, hp)).formatted(Formatting.AQUA)), true);
                 return true;
             }
         }

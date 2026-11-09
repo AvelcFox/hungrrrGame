@@ -49,6 +49,47 @@ public class NetherOpenPhase extends TimedPhase {
                 progress,
                 BossBar.Color.RED
         );
+
+        // Advance warnings before Nether closes
+        if (ticksRemaining == 6000) { // 5 minutes
+            game.getHudManager().broadcast(Text.literal("\n§c§l[ВНИМАНИЕ] §eДо закрытия Нижнего мира осталось §c5 минут§e! Планируйте выход!\n"));
+            game.getHudManager().playSound(SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(), SoundCategory.MASTER, 1.0f, 1.0f);
+        } else if (ticksRemaining == 2400) { // 2 minutes
+            game.getHudManager().broadcast(Text.literal("\n§c§l[ВНИМАНИЕ] §eДо закрытия Нижнего мира осталось §c2 минуты§e!\n"));
+        } else if (ticksRemaining == 1200) { // 1 minute
+            game.getHudManager().broadcast(Text.literal("\n§4§l[ТРЕВОГА] §cДо закрытия Ада осталась 1 минута! Все, кто останутся внутри, погибнут!\n"));
+            game.getHudManager().broadcastTitle(
+                    Text.literal("1 МИНУТА").formatted(Formatting.DARK_RED, Formatting.BOLD),
+                    Text.literal("Покиньте Нижний мир немедленно!").formatted(Formatting.RED),
+                    5, 40, 10
+            );
+            game.getHudManager().playSound(SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.MASTER, 0.7f, 1.2f);
+        } else if (ticksRemaining == 600) { // 30 seconds
+            game.getHudManager().broadcast(Text.literal("§4§l⚠ Закрытие Ада через 30 секунд! Выходите в порталы!"));
+            game.getHudManager().playSound(SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), SoundCategory.MASTER, 1.0f, 1.8f);
+        } else if (ticksRemaining == 200) { // 10 seconds
+            game.getHudManager().broadcast(Text.literal("§4§l⚠ Закрытие Ада через 10 секунд!"));
+            game.getHudManager().playSound(SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), SoundCategory.MASTER, 1.0f, 1.9f);
+        } else if (ticksRemaining == 100) { // 5 seconds
+            playCountdown(5);
+        } else if (ticksRemaining == 80) { // 4 seconds
+            playCountdown(4);
+        } else if (ticksRemaining == 60) { // 3 seconds
+            playCountdown(3);
+        } else if (ticksRemaining == 40) { // 2 seconds
+            playCountdown(2);
+        } else if (ticksRemaining == 20) { // 1 second
+            playCountdown(1);
+        }
+    }
+
+    private void playCountdown(int seconds) {
+        game.getHudManager().broadcastTitle(
+                Text.literal(String.valueOf(seconds)).formatted(Formatting.DARK_RED, Formatting.BOLD),
+                Text.literal("Закрытие Ада...").formatted(Formatting.RED),
+                0, 20, 5
+        );
+        game.getHudManager().playSound(SoundEvents.UI_BUTTON_CLICK, SoundCategory.MASTER, 2.0f, 0.8f);
     }
 
     @Override

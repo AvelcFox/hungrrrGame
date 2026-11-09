@@ -139,6 +139,9 @@ public class LeaderMechanic {
         }
 
         player.changeGameMode(GameMode.SURVIVAL);
+        player.extinguish();
+        player.clearStatusEffects();
+        player.fallDistance = 0.0f;
         player.teleport(leader.getServerWorld(), leader.getX(), leader.getY(), leader.getZ(), leader.getYaw(), leader.getPitch());
         player.setHealth(player.getMaxHealth());
         player.getHungerManager().setFoodLevel(20);

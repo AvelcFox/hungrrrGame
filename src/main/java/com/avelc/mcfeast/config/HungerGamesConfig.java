@@ -18,10 +18,10 @@ public class HungerGamesConfig {
     public double endSize = 50.0;
     public int shrinkTimeSeconds = 900;
 
-    public int pvpTimeSeconds = 300;         // 5 minutes
-    public int netherOpenTimeSeconds = 900;   // 15 minutes
-    public int netherCloseTimeSeconds = 1200; // 20 minutes
-    public int suddenDeathTimeSeconds = 600;  // 10 minutes
+    public int graceTimeSeconds = 300;           // 5 minutes peaceful development
+    public int pvpBeforeNetherSeconds = 600;     // 10 minutes pvp before nether opens
+    public int netherOpenDurationSeconds = 1200; // 20 minutes nether is open
+    public int preSuddenDeathSeconds = 600;      // 10 minutes after nether close before sudden death
 
     public boolean debugMode = false;
     public int debugPhaseSeconds = 10;

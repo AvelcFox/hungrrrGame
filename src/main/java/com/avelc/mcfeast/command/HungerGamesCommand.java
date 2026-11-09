@@ -99,6 +99,20 @@ public class HungerGamesCommand {
 
         dispatcher.register(CommandManager.literal("spawn")
                 .executes(ctx -> executeLobby(ctx.getSource())));
+
+        // Admin & Staff spectator command
+        dispatcher.register(CommandManager.literal("spec")
+                .requires(source -> source.hasPermissionLevel(2))
+                .executes(ctx -> executeSpecToggle(ctx.getSource()))
+                .then(CommandManager.literal("lobby").executes(ctx -> executeSpecLobby(ctx.getSource())))
+                .then(CommandManager.argument("target", EntityArgumentType.player())
+                        .executes(ctx -> executeSpecTarget(ctx.getSource(), EntityArgumentType.getPlayer(ctx, "target")))));
+
+        dispatcher.register(CommandManager.literal("spectate")
+                .requires(source -> source.hasPermissionLevel(2))
+                .executes(ctx -> executeSpecToggle(ctx.getSource()))
+                .then(CommandManager.argument("target", EntityArgumentType.player())
+                        .executes(ctx -> executeSpecTarget(ctx.getSource(), EntityArgumentType.getPlayer(ctx, "target")))));
     }
 
     private static HungerGamesGame getGame() {
@@ -331,6 +345,51 @@ public class HungerGamesCommand {
         player.changeGameMode(net.minecraft.world.GameMode.ADVENTURE);
         player.sendMessage(Text.literal("Вы телепортированы в Лобби.").formatted(Formatting.GREEN), false);
         return 1;
+    }
+
+    private static int executeSpecToggle(ServerCommandSource source) {
+        ServerPlayerEntity player = source.getPlayer();
+        if (player == null) {
+            source.sendError(Text.literal("Команду спектатора может выполнять только игрок."));
+            return 0;
+        }
+
+        HungerGamesGame game = getGame();
+        if (player.isSpectator()) {
+            // Already spectator -> return to lobby
+            SpawnPoint lobbySpawn = (game != null && game.getConfig().lobbySpawn != null)
+                    ? game.getConfig().lobbySpawn
+                    : new SpawnPoint(0, 5, 0, 0, 0, "mcfeast:lobby");
+            lobbySpawn.teleport(player);
+            player.changeGameMode(net.minecraft.world.GameMode.ADVENTURE);
+            player.sendMessage(Text.literal("Режим наблюдения отключен. Вы возвращены в Лобби.").formatted(Formatting.YELLOW), false);
+            return 1;
+        } else {
+            // Enter spectator
+            player.changeGameMode(net.minecraft.world.GameMode.SPECTATOR);
+            if (game != null && game.isRunning()) {
+                SpawnPoint arenaCenter = new SpawnPoint(game.getConfig().centerX, 120, game.getConfig().centerZ, 0, 0, game.getConfig().gameDimension);
+                arenaCenter.teleport(player);
+                player.sendMessage(Text.literal("§aВы перешли в режим Наблюдателя арены! Нажмите ЛКМ по игроку для вида от первого лица."), false);
+            } else {
+                player.sendMessage(Text.literal("§aВы перешли в режим Наблюдателя."), false);
+            }
+            return 1;
+        }
+    }
+
+    private static int executeSpecTarget(ServerCommandSource source, ServerPlayerEntity target) {
+        ServerPlayerEntity player = source.getPlayer();
+        if (player == null) return 0;
+
+        player.changeGameMode(net.minecraft.world.GameMode.SPECTATOR);
+        player.teleport(target.getServerWorld(), target.getX(), target.getY() + 1.0, target.getZ(), target.getYaw(), target.getPitch());
+        player.sendMessage(Text.literal("§aНаблюдение за игроком: §e" + target.getName().getString()), false);
+        return 1;
+    }
+
+    private static int executeSpecLobby(ServerCommandSource source) {
+        return executeLobby(source);
     }
 
     private static int executeDebugToggle(ServerCommandSource source) {

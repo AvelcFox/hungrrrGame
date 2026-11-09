@@ -12,7 +12,9 @@ import com.avelc.mcfeast.game.hg.mechanics.LeaderMechanic;
 import com.avelc.mcfeast.game.hg.mechanics.NetherPortalBlocker;
 import com.avelc.mcfeast.game.hg.phases.CountdownPhase;
 import com.avelc.mcfeast.game.hg.phases.GracePhase;
+import com.avelc.mcfeast.game.hg.phases.PvPPhase;
 import com.avelc.mcfeast.game.hg.phases.NetherOpenPhase;
+import com.avelc.mcfeast.game.hg.phases.PreSuddenDeathPhase;
 import com.avelc.mcfeast.game.hg.phases.SuddenDeathPhase;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ItemStack;
@@ -98,12 +100,16 @@ public class HungerGamesGame extends AbstractGame {
         phaseManager.clearPhases();
         leaderMechanic.clearAllRespawns();
 
-        int pvpSec = config.debugMode ? config.debugPhaseSeconds : config.pvpTimeSeconds;
-        int netherSec = config.debugMode ? config.debugPhaseSeconds : config.netherOpenTimeSeconds;
+        int graceSec = config.debugMode ? config.debugPhaseSeconds : config.graceTimeSeconds;
+        int pvpSec = config.debugMode ? config.debugPhaseSeconds : config.pvpBeforeNetherSeconds;
+        int netherSec = config.debugMode ? config.debugPhaseSeconds : config.netherOpenDurationSeconds;
+        int preSuddenDeathSec = config.debugMode ? config.debugPhaseSeconds : config.preSuddenDeathSeconds;
 
         phaseManager.addPhase(new CountdownPhase(this));
-        phaseManager.addPhase(new GracePhase(this, pvpSec));
+        phaseManager.addPhase(new GracePhase(this, graceSec));
+        phaseManager.addPhase(new PvPPhase(this, pvpSec));
         phaseManager.addPhase(new NetherOpenPhase(this, netherSec));
+        phaseManager.addPhase(new PreSuddenDeathPhase(this, preSuddenDeathSec));
         phaseManager.addPhase(new SuddenDeathPhase(this));
 
         moduleManager.onGameStart(this);
