@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "id": "hungrrr",
+  "id": "mcfeast",
   "version": "${version}",
-  "name": "Hungrrr MiniGame Framework",
+  "name": "MCFeast MiniGame Engine",
   "description": "Modular mini-game framework and Hunger Games for Fabric Minecraft 1.21.x",
   "authors": [
     "Avellc"
@@ -11,15 +11,15 @@
     "sources": "https://github.com/avelc/hungrrrGame"
   },
   "license": "MIT",
-  "icon": "assets/hungrrr/icon.png",
+  "icon": "assets/mcfeast/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [
-      "com.avelc.hungrrr.HungrrrMod"
+      "com.avelc.mcfeast.MCFeastMod"
     ]
   },
   "mixins": [
-    "hungrrr.mixins.json"
+    "mcfeast.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${loader_version}",
