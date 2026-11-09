@@ -31,16 +31,15 @@ public class SuddenDeathPhase extends TimedPhase {
         );
 
         game.getHudManager().broadcast(Text.literal("\n§c§lСУДНАЯ НОЧЬ! §4РЕСПАВН ОТКЛЮЧЕН! §cБАРЬЕР ЕДЕТ!\n"));
-        game.getHudManager().broadcastTitle(
-                Text.literal("СУДНАЯ НОЧЬ!").formatted(Formatting.DARK_RED, Formatting.BOLD),
-                Text.literal("Респавны отключены! Граница сжимается!").formatted(Formatting.RED),
-                10, 60, 10
-        );
+        game.getHudManager().broadcastActionbar(Text.literal("⚔ СУДНАЯ НОЧЬ! Респавны отключены, граница сжимается!").formatted(Formatting.DARK_RED, Formatting.BOLD));
         game.getHudManager().playSound(SoundEvents.ENTITY_WITHER_DEATH, SoundCategory.AMBIENT, 1.0f, 0.7f);
     }
 
     @Override
     public void onTick(Game g, int ticksRemaining) {
+        // Continue ticking nether toxicity if anyone is somehow still in the Nether
+        game.getArenaManager().tickNetherToxicity(120);
+
         game.getHudManager().updateBossBar(
                 Text.literal("⚔ СУДНАЯ НОЧЬ: Сражение до последнего!").formatted(Formatting.DARK_RED, Formatting.BOLD),
                 1.0f,

@@ -2,6 +2,8 @@ package com.avelc.mcfeast.core.arena;
 
 import com.avelc.mcfeast.config.ConfigManager;
 import com.avelc.mcfeast.config.HungerGamesConfig;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.MinecraftServer;
@@ -94,13 +96,29 @@ public class ArenaManager {
         border.setSize(59999968.0);
     }
 
-    public void purgeNetherPlayers() {
+    public void tickNetherToxicity(int secondsSinceClosed) {
         ServerWorld nether = getGameNetherWorld();
         if (nether == null) return;
 
         for (ServerPlayerEntity player : nether.getPlayers()) {
-            player.sendMessage(Text.literal("⛔ Вы не успели покинуть Нижний мир и погибли!").formatted(Formatting.RED, Formatting.BOLD), false);
-            player.kill();
+            if (player.isSpectator() || player.isCreative()) continue;
+
+            if (secondsSinceClosed < 30) {
+                // Stage 1: Mild poisoning (Poison I)
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 60, 0, false, true, true));
+                player.sendMessage(Text.literal("☣ Воздух Ада становится токсичным! Вход закрыт, бегите к порталу выхода!").formatted(Formatting.RED), true);
+            } else if (secondsSinceClosed < 60) {
+                // Stage 2: Heavy poisoning (Poison II + Hunger)
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 60, 1, false, true, true));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 60, 1, false, false, true));
+                player.sendMessage(Text.literal("☣ Концентрация яда в Аду нарастает! Ищите портал выхода!").formatted(Formatting.DARK_RED, Formatting.BOLD), true);
+            } else {
+                // Stage 3: Lethal decay (Wither II + Slowness)
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 60, 1, false, true, true));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 0, false, false, true));
+                player.damage(player.getServerWorld().getDamageSources().magic(), 1.0f);
+                player.sendMessage(Text.literal("☣ Смертельная токсичность Ада! Немедленно покиньте измерение!").formatted(Formatting.DARK_RED, Formatting.BOLD), true);
+            }
         }
     }
 }

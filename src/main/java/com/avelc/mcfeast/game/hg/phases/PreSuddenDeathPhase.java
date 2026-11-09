@@ -11,6 +11,7 @@ import net.minecraft.util.Formatting;
 
 public class PreSuddenDeathPhase extends TimedPhase {
     private final HungerGamesGame game;
+    private int secondsInPhase = 0;
 
     public PreSuddenDeathPhase(HungerGamesGame game, int durationSeconds) {
         super("Подготовка к финалу", durationSeconds, true);
@@ -21,10 +22,17 @@ public class PreSuddenDeathPhase extends TimedPhase {
     public void onStart(Game g) {
         game.setPvpEnabled(true);
         game.setNetherAllowed(false);
+        secondsInPhase = 0;
     }
 
     @Override
     public void onTick(Game g, int ticksRemaining) {
+        if (ticksRemaining % 20 == 0) {
+            secondsInPhase++;
+            // Progressive toxicity for anyone still in the Nether!
+            game.getArenaManager().tickNetherToxicity(secondsInPhase);
+        }
+
         int secondsRemaining = ticksRemaining / 20;
         int minutes = secondsRemaining / 60;
         int seconds = secondsRemaining % 60;
@@ -38,9 +46,10 @@ public class PreSuddenDeathPhase extends TimedPhase {
 
         if (ticksRemaining == 1200) { // 1 minute
             game.getHudManager().broadcast(Text.literal("\n§c§l[ТРЕВОГА] §4До Судной ночи осталась 1 минута! Респавны будут отключены, граница начнет сжатие!\n"));
+            game.getHudManager().broadcastActionbar(Text.literal("⚠ До Судной ночи осталась 1 минута!").formatted(Formatting.RED, Formatting.BOLD));
             game.getHudManager().playSound(SoundEvents.ENTITY_WITHER_AMBIENT, SoundCategory.AMBIENT, 0.8f, 1.0f);
         } else if (ticksRemaining == 200) { // 10 seconds
-            game.getHudManager().broadcast(Text.literal("§c⚠ Судная ночь через 10 секунд!"));
+            game.getHudManager().broadcastActionbar(Text.literal("⚠ Судная ночь через 10 секунд!").formatted(Formatting.RED, Formatting.BOLD));
             game.getHudManager().playSound(SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), SoundCategory.MASTER, 1.0f, 0.5f);
         }
     }

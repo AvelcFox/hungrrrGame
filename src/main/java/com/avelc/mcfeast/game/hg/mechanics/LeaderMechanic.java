@@ -93,10 +93,8 @@ public class LeaderMechanic {
 
             game.getHudManager().broadcast(announcement);
             game.getHudManager().playSound(SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.AMBIENT, 100.0f, 1.0f);
-            game.getHudManager().broadcastTitle(
-                    Text.literal("ЛИДЕР ПАЛ!").formatted(Formatting.DARK_RED, Formatting.BOLD),
-                    Text.literal(team.getDisplayName() + " потеряли лидера").formatted(team.getColor()),
-                    5, 40, 10
+            game.getHudManager().broadcastActionbar(
+                    Text.literal("⚡ ПАЛ ЛИДЕР: " + team.getDisplayName() + "! Респавны команды отключены!").formatted(Formatting.DARK_RED, Formatting.BOLD)
             );
 
             cancelTeamRespawns(team);

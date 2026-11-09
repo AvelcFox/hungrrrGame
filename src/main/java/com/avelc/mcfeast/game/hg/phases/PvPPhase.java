@@ -43,11 +43,7 @@ public class PvPPhase extends TimedPhase {
         } else if (ticksRemaining == 600) { // 30 seconds
             game.getHudManager().broadcast(Text.literal("§e⚠ До открытия Нижнего мира осталось §630 секунд§e!"));
         } else if (ticksRemaining == 100) { // 5 seconds
-            game.getHudManager().broadcastTitle(
-                    Text.literal("АД ОТКРЫВАЕТСЯ...").formatted(Formatting.DARK_RED, Formatting.BOLD),
-                    Text.literal("Приготовьте обсидиан и зажигалки!").formatted(Formatting.GOLD),
-                    5, 30, 5
-            );
+            game.getHudManager().broadcastActionbar(Text.literal("⚡ АД ОТКРЫВАЕТСЯ ЧЕРЕЗ 5 СЕКУНД!").formatted(Formatting.GOLD, Formatting.BOLD));
             game.getHudManager().playSound(SoundEvents.BLOCK_PORTAL_TRIGGER, SoundCategory.AMBIENT, 0.8f, 1.0f);
         }
     }

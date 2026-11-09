@@ -73,6 +73,13 @@ public class HudManager {
         }
     }
 
+    public void broadcastActionbar(Text message) {
+        if (server == null) return;
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            player.sendMessage(message, true);
+        }
+    }
+
     public void broadcast(Text message) {
         if (server == null) return;
         server.getPlayerManager().broadcast(message, false);

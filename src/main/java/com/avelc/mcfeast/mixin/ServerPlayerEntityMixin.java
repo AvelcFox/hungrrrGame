@@ -42,7 +42,17 @@ public abstract class ServerPlayerEntityMixin {
             if (hg.isRunning() && hg.getArenaManager().isNetherWorld(targetWorld)) {
                 if (gm.handlePlayerPortal(self)) {
                     cir.setReturnValue(self);
+                    return;
                 }
+            }
+
+            // 3. When successfully escaping from Nether back to the Overworld arena
+            if (hg.isRunning() && hg.getArenaManager().isNetherWorld(self.getServerWorld()) && hg.getArenaManager().isGameWorld(targetWorld)) {
+                self.removeStatusEffect(net.minecraft.entity.effect.StatusEffects.POISON);
+                self.removeStatusEffect(net.minecraft.entity.effect.StatusEffects.WITHER);
+                self.removeStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS);
+                self.sendMessage(Text.literal("✦ Вы успели выбраться из Ада в Верхний мир!").formatted(Formatting.GREEN, Formatting.BOLD), true);
+                self.playSoundToPlayer(SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 1.0f, 1.2f);
             }
         }
     }

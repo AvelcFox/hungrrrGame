@@ -44,12 +44,8 @@ public class GracePhase extends TimedPhase {
         game.setPvpEnabled(true);
         game.getServer().getGameRules().get(GameRules.KEEP_INVENTORY).set(false, game.getServer());
 
-        game.getHudManager().broadcast(Text.literal("\n§c§lPvP ВКЛЮЧЕНО! KeepInventory ВЫКЛЮЧЕН!\n"));
-        game.getHudManager().broadcastTitle(
-                Text.literal("PvP ВКЛЮЧЕНО!").formatted(Formatting.RED, Formatting.BOLD),
-                Text.literal("Вещи теперь выпадают при смерти!").formatted(Formatting.YELLOW),
-                10, 40, 10
-        );
+        game.getHudManager().broadcast(Text.literal("\n§c§l⚔ PvP ВКЛЮЧЕНО! KeepInventory ВЫКЛЮЧЕН!\n"));
+        game.getHudManager().broadcastActionbar(Text.literal("⚔ PvP ВКЛЮЧЕНО! Вещи теперь выпадают при смерти!").formatted(Formatting.RED, Formatting.BOLD));
         game.getHudManager().playSound(SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 0.8f, 1.2f);
     }
 }

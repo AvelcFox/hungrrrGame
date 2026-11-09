@@ -16,7 +16,7 @@ public class NetherPortalBlocker {
 
     public boolean handlePortal(ServerPlayerEntity player) {
         if (game.isRunning() && !game.isNetherAllowed()) {
-            player.sendMessage(Text.literal("⛔ АД ЗАКРЫТ! Порталы временно заблокированы.").formatted(Formatting.RED, Formatting.BOLD), true);
+            player.sendMessage(Text.literal("⛔ ВХОД В АД ЗАКРЫТ! Порталы из Верхнего мира больше не работают.").formatted(Formatting.RED, Formatting.BOLD), true);
             game.getHudManager().playSoundToPlayer(player, SoundEvents.BLOCK_CHEST_LOCKED, SoundCategory.PLAYERS, 1.0f, 0.8f);
             return true;
         }
