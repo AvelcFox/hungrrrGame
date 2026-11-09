@@ -2,6 +2,7 @@ package com.avelc.mcfeast.core.hud;
 
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.boss.ServerBossBar;
+import net.minecraft.network.packet.s2c.play.PlayerListHeaderS2CPacket;
 import net.minecraft.network.packet.s2c.play.SubtitleS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
@@ -83,6 +84,12 @@ public class HudManager {
     public void broadcast(Text message) {
         if (server == null) return;
         server.getPlayerManager().broadcast(message, false);
+    }
+
+    public void updateTabList(Text header, Text footer) {
+        if (server == null) return;
+        PlayerListHeaderS2CPacket packet = new PlayerListHeaderS2CPacket(header, footer);
+        server.getPlayerManager().sendToAll(packet);
     }
 
     public void playSound(SoundEvent sound, SoundCategory category, float volume, float pitch) {

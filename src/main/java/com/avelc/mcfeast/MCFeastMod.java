@@ -7,6 +7,7 @@ import com.avelc.mcfeast.core.arena.SpawnPoint;
 import com.avelc.mcfeast.core.game.GameManager;
 import com.avelc.mcfeast.core.module.ModuleManager;
 import com.avelc.mcfeast.game.hg.HungerGamesGame;
+import com.avelc.mcfeast.lobby.LobbyGuiManager;
 import com.avelc.mcfeast.modules.polymer.PolymerModule;
 import com.avelc.mcfeast.modules.replay.ServerReplayModule;
 import net.fabricmc.api.ModInitializer;
@@ -15,18 +16,21 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.World;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -84,7 +88,19 @@ public class MCFeastMod implements ModInitializer {
                     }
                 }
 
-                // 2. Upkeep each player in the lobby
+                // 2. Tab list update every second
+                if (server.getTicks() % 20 == 0) {
+                    int online = server.getPlayerManager().getCurrentPlayerCount();
+                    String phaseName = hg.isRunning() && hg.getPhaseManager().getCurrentPhase() != null
+                            ? hg.getPhaseManager().getCurrentPhase().getName()
+                            : "Ожидание старта";
+
+                    Text header = Text.literal("§6§l★ MCFEAST · HUNGER GAMES ★\n§7Турнирный сервер Minecraft 1.21.1\n");
+                    Text footer = Text.literal(String.format("\n§8Игроков: §e%d §8| §fЭтап: §a%s §8| §bTPS: §f20.0", online, phaseName));
+                    hg.getHudManager().updateTabList(header, footer);
+                }
+
+                // 3. Upkeep each player in the lobby
                 for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
                     if (hg.getArenaManager().isLobbyWorld(p.getServerWorld())) {
                         // Void-fall protection
@@ -114,13 +130,37 @@ public class MCFeastMod implements ModInitializer {
                         if (!p.isCreative() && !p.isSpectator() && p.interactionManager.getGameMode() != GameMode.ADVENTURE) {
                             p.changeGameMode(GameMode.ADVENTURE);
                         }
+                    } else if (!hg.isRunning() && !p.isCreative() && !p.hasPermissionLevel(2)) {
+                        // Eject back to lobby if game not running
+                        SpawnPoint lobbySpawn = hg.getConfig().lobbySpawn != null
+                                ? hg.getConfig().lobbySpawn
+                                : new SpawnPoint(0.5, 65.0, 0.5, 0f, 0f, "mcfeast:lobby");
+                        lobbySpawn.teleport(p);
+                    }
+                }
+
+                // 4. Eject from Nether if Nether entrance is closed
+                if (hg.isRunning() && !hg.isNetherAllowed()) {
+                    for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+                        if (p.getServerWorld().getRegistryKey() == World.NETHER && !p.isSpectator() && !p.isCreative()) {
+                            ServerWorld overworld = hg.getArenaManager().getGameWorld();
+                            if (overworld != null) {
+                                p.teleport(overworld, hg.getConfig().centerX, 100.0, hg.getConfig().centerZ, 0f, 0f);
+                                p.sendMessage(Text.literal("⛔ Вход в Ад закрыт! Вы возвращены на арену.").formatted(Formatting.RED, Formatting.BOLD), true);
+                                p.playSoundToPlayer(SoundEvents.BLOCK_CHEST_LOCKED, SoundCategory.PLAYERS, 1.0f, 0.8f);
+                            }
+                        }
                     }
                 }
             }
         });
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            gameManager.handlePlayerJoin(handler.getPlayer());
+            ServerPlayerEntity player = handler.getPlayer();
+            gameManager.handlePlayerJoin(player);
+            if (gameManager.getActiveGame() instanceof HungerGamesGame hg && !hg.isRunning()) {
+                LobbyGuiManager.giveLobbyItems(player);
+            }
         });
 
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
@@ -138,6 +178,7 @@ public class MCFeastMod implements ModInitializer {
                     if (!newPlayer.isCreative()) {
                         newPlayer.changeGameMode(GameMode.ADVENTURE);
                     }
+                    LobbyGuiManager.giveLobbyItems(newPlayer);
                 }
             }
         });
@@ -194,9 +235,14 @@ public class MCFeastMod implements ModInitializer {
 
         UseItemCallback.EVENT.register((player, world, hand) -> {
             if (player instanceof ServerPlayerEntity serverPlayer) {
-                boolean handled = gameManager.handlePlayerUseItem(serverPlayer, player.getStackInHand(hand), hand);
+                ItemStack stack = player.getStackInHand(hand);
+                if (LobbyGuiManager.isLobbyItem(stack)) {
+                    LobbyGuiManager.handleItemUse(serverPlayer, stack);
+                    return TypedActionResult.success(stack);
+                }
+                boolean handled = gameManager.handlePlayerUseItem(serverPlayer, stack, hand);
                 if (handled) {
-                    return TypedActionResult.success(player.getStackInHand(hand));
+                    return TypedActionResult.success(stack);
                 }
             }
             return TypedActionResult.pass(player.getStackInHand(hand));

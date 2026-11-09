@@ -6,6 +6,7 @@ import com.avelc.mcfeast.core.game.GameState;
 import com.avelc.mcfeast.core.phase.GamePhase;
 import com.avelc.mcfeast.core.team.GameTeam;
 import com.avelc.mcfeast.game.hg.HungerGamesGame;
+import com.avelc.mcfeast.lobby.LobbyGuiManager;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -64,6 +65,7 @@ public class CountdownPhase implements GamePhase {
         Map<String, Integer> teamSlotIndex = new HashMap<>();
 
         for (ServerPlayerEntity player : game.getServer().getPlayerManager().getPlayerList()) {
+            LobbyGuiManager.clearLobbyItems(player);
             GameTeam team = game.getTeamManager().getPlayerTeam(player);
             if (team != null) {
                 int slot = teamSlotIndex.getOrDefault(team.getId(), 0);
@@ -159,6 +161,7 @@ public class CountdownPhase implements GamePhase {
         game.setState(GameState.RUNNING);
 
         for (ServerPlayerEntity player : game.getServer().getPlayerManager().getPlayerList()) {
+            LobbyGuiManager.clearLobbyItems(player);
             GameTeam team = game.getTeamManager().getPlayerTeam(player);
             if (team != null) {
                 player.removeStatusEffect(StatusEffects.SLOWNESS);

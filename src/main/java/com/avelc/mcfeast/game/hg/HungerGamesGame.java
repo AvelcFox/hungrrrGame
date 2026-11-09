@@ -16,6 +16,7 @@ import com.avelc.mcfeast.game.hg.phases.PvPPhase;
 import com.avelc.mcfeast.game.hg.phases.NetherOpenPhase;
 import com.avelc.mcfeast.game.hg.phases.PreSuddenDeathPhase;
 import com.avelc.mcfeast.game.hg.phases.SuddenDeathPhase;
+import com.avelc.mcfeast.lobby.LobbyGuiManager;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
@@ -140,6 +141,7 @@ public class HungerGamesGame extends AbstractGame {
             if (!player.isCreative()) {
                 player.changeGameMode(GameMode.ADVENTURE);
             }
+            LobbyGuiManager.giveLobbyItems(player);
         }
 
         hudManager.hideBossBar();
@@ -157,6 +159,7 @@ public class HungerGamesGame extends AbstractGame {
             if (!player.isCreative()) {
                 player.changeGameMode(GameMode.ADVENTURE);
             }
+            LobbyGuiManager.giveLobbyItems(player);
         } else {
             GameTeam team = teamManager.getPlayerTeam(player);
             if (team != null && team.hasLeader() && team.getLeaderUuid() != null) {
