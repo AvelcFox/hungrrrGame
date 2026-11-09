@@ -3,6 +3,7 @@ package com.avelc.mcfeast;
 import com.avelc.mcfeast.command.HungerGamesCommand;
 import com.avelc.mcfeast.config.ConfigManager;
 import com.avelc.mcfeast.config.HungerGamesConfig;
+import com.avelc.mcfeast.core.arena.SpawnPoint;
 import com.avelc.mcfeast.core.game.GameManager;
 import com.avelc.mcfeast.core.module.ModuleManager;
 import com.avelc.mcfeast.game.hg.HungerGamesGame;
@@ -11,14 +12,21 @@ import com.avelc.mcfeast.modules.replay.ServerReplayModule;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.TypedActionResult;
+import net.minecraft.world.GameMode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,14 +45,8 @@ public class MCFeastMod implements ModInitializer {
         HungerGamesConfig config = ConfigManager.getConfig();
 
         moduleManager = new ModuleManager();
-
-        ServerReplayModule replayModule = new ServerReplayModule();
-        replayModule.setEnabled(config.serverReplayModuleEnabled);
-        moduleManager.registerModule(replayModule);
-
-        PolymerModule polymerModule = new PolymerModule();
-        polymerModule.setEnabled(config.polymerModuleEnabled); // Disabled by default
-        moduleManager.registerModule(polymerModule);
+        moduleManager.registerModule(new ServerReplayModule());
+        moduleManager.registerModule(new PolymerModule());
 
         gameManager = new GameManager(moduleManager);
 
@@ -52,10 +54,10 @@ public class MCFeastMod implements ModInitializer {
             HungerGamesCommand.register(dispatcher);
         });
 
-        ServerLifecycleEvents.SERVER_STARTING.register(server -> {
-            HungerGamesGame hgGame = new HungerGamesGame(server, moduleManager);
-            gameManager.registerGame(hgGame);
-            gameManager.setActiveGame(hgGame);
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            HungerGamesGame hg = new HungerGamesGame(server, moduleManager);
+            gameManager.registerGame(hg);
+            gameManager.setActiveGame(hg);
 
             moduleManager.onServerStart(server);
             LOGGER.info("MCFeast Core and Hunger Games initialized for server.");
@@ -68,8 +70,53 @@ public class MCFeastMod implements ModInitializer {
             moduleManager.onServerStop(server);
         });
 
+        // Smart Lobby upkeep & Game Tick (FurGame architecture)
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             gameManager.tick(server);
+
+            if (gameManager.getActiveGame() instanceof HungerGamesGame hg) {
+                // 1. Maintain eternal clear midday in Lobby
+                ServerWorld lobby = hg.getArenaManager().getLobbyWorld();
+                if (lobby != null) {
+                    lobby.setTimeOfDay(6000);
+                    if (lobby.isRaining() || lobby.isThundering()) {
+                        lobby.setWeather(0, 0, false, false);
+                    }
+                }
+
+                // 2. Upkeep each player in the lobby
+                for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+                    if (hg.getArenaManager().isLobbyWorld(p.getServerWorld())) {
+                        // Void-fall protection
+                        if (p.getY() < 35.0 || p.getY() < -10.0) {
+                            SpawnPoint lobbySpawn = hg.getConfig().lobbySpawn != null
+                                    ? hg.getConfig().lobbySpawn
+                                    : new SpawnPoint(0.5, 65.0, 0.5, 0f, 0f, "mcfeast:lobby");
+                            p.fallDistance = 0f;
+                            p.setVelocity(0, 0, 0);
+                            lobbySpawn.teleport(p);
+                            p.sendMessage(Text.literal("§e[Lobby] Вы упали в пустоту и были возвращены на спавн!"), true);
+                        }
+
+                        // Saturation and health upkeep
+                        if (p.getHungerManager().getFoodLevel() < 20) {
+                            p.getHungerManager().setFoodLevel(20);
+                            p.getHungerManager().setSaturationLevel(20.0f);
+                        }
+                        if (p.getHealth() < p.getMaxHealth()) {
+                            p.setHealth(p.getMaxHealth());
+                        }
+                        if (p.isOnFire()) {
+                            p.setFireTicks(0);
+                        }
+
+                        // Adventure mode lock in lobby for non-creative/non-spectator players
+                        if (!p.isCreative() && !p.isSpectator() && p.interactionManager.getGameMode() != GameMode.ADVENTURE) {
+                            p.changeGameMode(GameMode.ADVENTURE);
+                        }
+                    }
+                }
+            }
         });
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -80,9 +127,48 @@ public class MCFeastMod implements ModInitializer {
             gameManager.handlePlayerDisconnect(handler.getPlayer());
         });
 
+        // Respawn handling: if match is not running, ensure safe spawn in Lobby
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+            if (gameManager.getActiveGame() instanceof HungerGamesGame hg) {
+                if (!hg.isRunning()) {
+                    SpawnPoint lobbySpawn = hg.getConfig().lobbySpawn != null
+                            ? hg.getConfig().lobbySpawn
+                            : new SpawnPoint(0.5, 65.0, 0.5, 0f, 0f, "mcfeast:lobby");
+                    lobbySpawn.teleport(newPlayer);
+                    if (!newPlayer.isCreative()) {
+                        newPlayer.changeGameMode(GameMode.ADVENTURE);
+                    }
+                }
+            }
+        });
+
+        // Prevent block breaking in Lobby for non-creative players
+        PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) -> {
+            if (player instanceof ServerPlayerEntity spe) {
+                if (gameManager.getActiveGame() instanceof HungerGamesGame hg) {
+                    if (hg.getArenaManager().isLobbyWorld(spe.getServerWorld()) && !player.isCreative()) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        });
+
+        // Prevent block placement / right-click building in Lobby for non-creative players
+        UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
+            if (player instanceof ServerPlayerEntity spe) {
+                if (gameManager.getActiveGame() instanceof HungerGamesGame hg) {
+                    if (hg.getArenaManager().isLobbyWorld(spe.getServerWorld()) && !player.isCreative()) {
+                        return ActionResult.FAIL;
+                    }
+                }
+            }
+            return ActionResult.PASS;
+        });
+
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
             if (entity instanceof ServerPlayerEntity victim) {
-                // Protect Lobby world: no PvP or damage allowed in Lobby
+                // Protect Lobby world: complete damage immunity in Lobby
                 if (gameManager.getActiveGame() instanceof HungerGamesGame hg) {
                     if (hg.getArenaManager().isLobbyWorld(victim.getServerWorld())) {
                         return false;

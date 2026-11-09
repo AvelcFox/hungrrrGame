@@ -1,16 +1,24 @@
 {
-  "type": "mcfeast:lobby",
+  "type": "minecraft:overworld",
   "generator": {
     "type": "minecraft:flat",
     "settings": {
-      "biome": "minecraft:plains",
-      "lakes": false,
-      "features": false,
       "layers": [
-        { "block": "minecraft:bedrock", "height": 1 },
-        { "block": "minecraft:dirt", "height": 3 },
-        { "block": "minecraft:grass_block", "height": 1 }
-      ]
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:stone",
+          "height": 127
+        },
+        {
+          "block": "minecraft:smooth_quartz",
+          "height": 1
+        }
+      ],
+      "biome": "minecraft:the_void",
+      "structure_overrides": []
     }
   }
 }

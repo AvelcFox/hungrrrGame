@@ -108,7 +108,10 @@ public class ServerReplayModule implements GameModule {
 
     @Override
     public void onGameStart(Game game) {
-        if (!enabled) return;
+        if (!enabled || !modPresent) {
+            LOGGER.info("ServerReplay module skipped: ServerReplay mod is not installed on this server.");
+            return;
+        }
 
         MinecraftServer srv = game.getServer();
         if (srv == null) return;
@@ -140,7 +143,7 @@ public class ServerReplayModule implements GameModule {
 
     @Override
     public void onGameStop(Game game) {
-        if (!enabled) return;
+        if (!enabled || !modPresent) return;
 
         MinecraftServer srv = game.getServer();
         if (srv == null) return;

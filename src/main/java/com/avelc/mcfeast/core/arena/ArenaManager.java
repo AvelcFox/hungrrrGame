@@ -16,6 +16,11 @@ import net.minecraft.world.World;
 import net.minecraft.world.border.WorldBorder;
 
 public class ArenaManager {
+    public static final RegistryKey<World> LOBBY_WORLD_KEY = RegistryKey.of(
+            RegistryKeys.WORLD,
+            Identifier.of("mcfeast", "lobby")
+    );
+
     private final MinecraftServer server;
 
     public ArenaManager(MinecraftServer server) {
@@ -23,18 +28,25 @@ public class ArenaManager {
     }
 
     public ServerWorld getLobbyWorld() {
+        if (server == null) return null;
+        ServerWorld world = server.getWorld(LOBBY_WORLD_KEY);
+        if (world != null) {
+            return world;
+        }
         HungerGamesConfig cfg = ConfigManager.getConfig();
         String dim = cfg.lobbyDimension != null ? cfg.lobbyDimension : "mcfeast:lobby";
         return resolveWorld(dim, server.getOverworld());
     }
 
     public ServerWorld getGameWorld() {
+        if (server == null) return null;
         HungerGamesConfig cfg = ConfigManager.getConfig();
-        String dim = cfg.gameDimension != null ? cfg.gameDimension : "mcfeast:arena";
+        String dim = cfg.gameDimension != null ? cfg.gameDimension : "minecraft:overworld";
         return resolveWorld(dim, server.getOverworld());
     }
 
     public ServerWorld getGameNetherWorld() {
+        if (server == null) return null;
         HungerGamesConfig cfg = ConfigManager.getConfig();
         String dim = cfg.gameNetherDimension != null ? cfg.gameNetherDimension : "minecraft:the_nether";
         ServerWorld fallback = server.getWorld(World.NETHER);
@@ -44,11 +56,13 @@ public class ArenaManager {
     private ServerWorld resolveWorld(String dimensionId, ServerWorld fallback) {
         if (server == null) return null;
         try {
-            Identifier id = Identifier.of(dimensionId);
-            RegistryKey<World> key = RegistryKey.of(RegistryKeys.WORLD, id);
-            ServerWorld world = server.getWorld(key);
-            if (world != null) {
-                return world;
+            Identifier id = Identifier.tryParse(dimensionId);
+            if (id != null) {
+                RegistryKey<World> key = RegistryKey.of(RegistryKeys.WORLD, id);
+                ServerWorld world = server.getWorld(key);
+                if (world != null) {
+                    return world;
+                }
             }
         } catch (Exception ignored) {
         }
@@ -68,6 +82,16 @@ public class ArenaManager {
     public boolean isNetherWorld(ServerWorld world) {
         ServerWorld nether = getGameNetherWorld();
         return nether != null && nether == world;
+    }
+
+    public void tickLobbyUpkeep() {
+        ServerWorld lobby = getLobbyWorld();
+        if (lobby != null) {
+            lobby.setTimeOfDay(6000);
+            if (lobby.isRaining() || lobby.isThundering()) {
+                lobby.setWeather(0, 0, false, false);
+            }
+        }
     }
 
     public void configureBorder(double centerX, double centerZ, double size) {
@@ -104,16 +128,13 @@ public class ArenaManager {
             if (player.isSpectator() || player.isCreative()) continue;
 
             if (secondsSinceClosed < 30) {
-                // Stage 1: Mild poisoning (Poison I)
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 60, 0, false, true, true));
                 player.sendMessage(Text.literal("☣ Воздух Ада становится токсичным! Вход закрыт, бегите к порталу выхода!").formatted(Formatting.RED), true);
             } else if (secondsSinceClosed < 60) {
-                // Stage 2: Heavy poisoning (Poison II + Hunger)
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 60, 1, false, true, true));
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 60, 1, false, false, true));
                 player.sendMessage(Text.literal("☣ Концентрация яда в Аду нарастает! Ищите портал выхода!").formatted(Formatting.DARK_RED, Formatting.BOLD), true);
             } else {
-                // Stage 3: Lethal decay (Wither II + Slowness)
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 60, 1, false, true, true));
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 0, false, false, true));
                 player.damage(player.getServerWorld().getDamageSources().magic(), 1.0f);

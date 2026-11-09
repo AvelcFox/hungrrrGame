@@ -20,6 +20,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
@@ -127,13 +128,18 @@ public class HungerGamesGame extends AbstractGame {
 
         arenaManager.resetBorder();
 
-        SpawnPoint lobbySpawn = config.lobbySpawn != null ? config.lobbySpawn : new SpawnPoint(0, 100, 0, 0, 0, config.lobbyDimension);
+        SpawnPoint lobbySpawn = config.lobbySpawn != null ? config.lobbySpawn : new SpawnPoint(0.5, 65.0, 0.5, 0, 0, config.lobbyDimension);
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             player.removeStatusEffect(StatusEffects.SLOWNESS);
             player.removeStatusEffect(StatusEffects.JUMP_BOOST);
             player.removeStatusEffect(StatusEffects.MINING_FATIGUE);
-            player.changeGameMode(GameMode.SURVIVAL);
+            player.removeStatusEffect(StatusEffects.POISON);
+            player.removeStatusEffect(StatusEffects.WITHER);
+            player.setFireTicks(0);
             lobbySpawn.teleport(player);
+            if (!player.isCreative()) {
+                player.changeGameMode(GameMode.ADVENTURE);
+            }
         }
 
         hudManager.hideBossBar();
@@ -146,9 +152,31 @@ public class HungerGamesGame extends AbstractGame {
     public void onPlayerJoin(ServerPlayerEntity player) {
         super.onPlayerJoin(player);
         if (!isRunning()) {
-            SpawnPoint lobbySpawn = config.lobbySpawn != null ? config.lobbySpawn : new SpawnPoint(0, 100, 0, 0, 0, config.lobbyDimension);
+            SpawnPoint lobbySpawn = config.lobbySpawn != null ? config.lobbySpawn : new SpawnPoint(0.5, 65.0, 0.5, 0, 0, config.lobbyDimension);
             lobbySpawn.teleport(player);
-            player.changeGameMode(GameMode.SURVIVAL);
+            if (!player.isCreative()) {
+                player.changeGameMode(GameMode.ADVENTURE);
+            }
+        } else {
+            GameTeam team = teamManager.getPlayerTeam(player);
+            if (team != null && team.hasLeader() && team.getLeaderUuid() != null) {
+                ServerPlayerEntity leader = server.getPlayerManager().getPlayer(team.getLeaderUuid());
+                if (leader != null && leader.isAlive()) {
+                    player.teleport(leader.getServerWorld(), leader.getX(), leader.getY(), leader.getZ(), leader.getYaw(), leader.getPitch());
+                    player.changeGameMode(GameMode.SURVIVAL);
+                    player.sendMessage(Text.literal("✦ Вы переподключились к матчу и телепортированы к лидеру!").formatted(Formatting.GREEN), false);
+                } else {
+                    player.changeGameMode(GameMode.SPECTATOR);
+                    player.sendMessage(Text.literal("§cЛидер вашей команды погиб! Вы в режиме зрителя.").formatted(Formatting.RED), false);
+                }
+            } else {
+                player.changeGameMode(GameMode.SPECTATOR);
+                ServerWorld gameWorld = arenaManager.getGameWorld();
+                if (gameWorld != null) {
+                    player.teleport(gameWorld, config.centerX, 120.0, config.centerZ, 0f, 0f);
+                }
+                player.sendMessage(Text.literal("§eИдет турнирный матч. Вы переведены в режим зрителя.").formatted(Formatting.YELLOW), false);
+            }
         }
     }
 

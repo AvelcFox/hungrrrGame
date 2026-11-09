@@ -29,8 +29,8 @@ public abstract class ServerPlayerEntityMixin {
             ServerWorld targetWorld = target.world();
             boolean isLobby = hg.getArenaManager().isLobbyWorld(targetWorld);
 
-            // 1. Without active game, completely forbid leaving the Lobby dimension
-            if (!hg.isRunning() && !isLobby) {
+            // 1. Without active game, completely forbid non-admins from leaving the Lobby dimension
+            if (!hg.isRunning() && !isLobby && !self.hasPermissionLevel(2) && !self.isCreative()) {
                 self.sendMessage(Text.literal("⛔ Доступ в другие миры заблокирован! Игра не запущена.")
                         .formatted(Formatting.RED, Formatting.BOLD), true);
                 self.playSoundToPlayer(SoundEvents.BLOCK_CHEST_LOCKED, SoundCategory.PLAYERS, 1.0f, 0.8f);

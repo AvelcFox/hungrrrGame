@@ -5,10 +5,10 @@ import com.avelc.mcfeast.core.arena.SpawnPoint;
 import java.util.*;
 
 public class HungerGamesConfig {
-    // Dedicated Dimensions: mcfeast:lobby is the permanent base, mcfeast:arena is the game arena
+    // Dedicated Dimensions: mcfeast:lobby is the permanent base, minecraft:overworld is the game arena
     public String lobbyDimension = "mcfeast:lobby";
-    public SpawnPoint lobbySpawn = new SpawnPoint(0.0, 5.0, 0.0, 0.0f, 0.0f, "mcfeast:lobby");
-    public String gameDimension = "mcfeast:arena";
+    public SpawnPoint lobbySpawn = new SpawnPoint(0.5, 65.0, 0.5, 0.0f, 0.0f, "mcfeast:lobby");
+    public String gameDimension = "minecraft:overworld";
     public String gameNetherDimension = "minecraft:the_nether";
 
     public double centerX = 0.0;
@@ -57,34 +57,34 @@ public class HungerGamesConfig {
         HungerGamesConfig config = new HungerGamesConfig();
 
         List<SpawnPoint> redSpawns = List.of(
-                new SpawnPoint(100, 100, 0),
-                new SpawnPoint(105, 100, 0),
-                new SpawnPoint(110, 100, 0),
-                new SpawnPoint(115, 100, 0)
+                new SpawnPoint(100, 100, 0, 0f, 0f, "minecraft:overworld"),
+                new SpawnPoint(105, 100, 0, 0f, 0f, "minecraft:overworld"),
+                new SpawnPoint(110, 100, 0, 0f, 0f, "minecraft:overworld"),
+                new SpawnPoint(115, 100, 0, 0f, 0f, "minecraft:overworld")
         );
         config.teams.put("red", new TeamConfig("Вишневые лисички", "RED", new ArrayList<>(redSpawns)));
 
         List<SpawnPoint> blueSpawns = List.of(
-                new SpawnPoint(-100, 100, 0),
-                new SpawnPoint(-105, 100, 0),
-                new SpawnPoint(-110, 100, 0),
-                new SpawnPoint(-115, 100, 0)
+                new SpawnPoint(-100, 100, 0, 0f, 0f, "minecraft:overworld"),
+                new SpawnPoint(-105, 100, 0, 0f, 0f, "minecraft:overworld"),
+                new SpawnPoint(-110, 100, 0, 0f, 0f, "minecraft:overworld"),
+                new SpawnPoint(-115, 100, 0, 0f, 0f, "minecraft:overworld")
         );
         config.teams.put("blue", new TeamConfig("Ледяные драконы", "AQUA", new ArrayList<>(blueSpawns)));
 
         List<SpawnPoint> greenSpawns = List.of(
-                new SpawnPoint(0, 100, 100),
-                new SpawnPoint(0, 100, 105),
-                new SpawnPoint(0, 100, 110),
-                new SpawnPoint(0, 100, 115)
+                new SpawnPoint(0, 100, 100, 0f, 0f, "minecraft:overworld"),
+                new SpawnPoint(0, 100, 105, 0f, 0f, "minecraft:overworld"),
+                new SpawnPoint(0, 100, 110, 0f, 0f, "minecraft:overworld"),
+                new SpawnPoint(0, 100, 115, 0f, 0f, "minecraft:overworld")
         );
         config.teams.put("green", new TeamConfig("Лесные стражи", "DARK_GREEN", new ArrayList<>(greenSpawns)));
 
         List<SpawnPoint> yellowSpawns = List.of(
-                new SpawnPoint(0, 100, -100),
-                new SpawnPoint(0, 100, -105),
-                new SpawnPoint(0, 100, -110),
-                new SpawnPoint(0, 100, -115)
+                new SpawnPoint(0, 100, -100, 0f, 0f, "minecraft:overworld"),
+                new SpawnPoint(0, 100, -105, 0f, 0f, "minecraft:overworld"),
+                new SpawnPoint(0, 100, -110, 0f, 0f, "minecraft:overworld"),
+                new SpawnPoint(0, 100, -115, 0f, 0f, "minecraft:overworld")
         );
         config.teams.put("yellow", new TeamConfig("Пушистые печеньки", "YELLOW", new ArrayList<>(yellowSpawns)));
 
