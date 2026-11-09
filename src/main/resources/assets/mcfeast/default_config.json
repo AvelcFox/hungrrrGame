@@ -28,40 +28,40 @@
       "displayName": "Вишневые лисички",
       "color": "RED",
       "spawns": [
-        { "x": 100.0, "y": 100.0, "z": 0.0, "yaw": 0.0, "pitch": 0.0, "dimension": "minecraft:overworld" },
-        { "x": 105.0, "y": 100.0, "z": 0.0, "yaw": 0.0, "pitch": 0.0, "dimension": "minecraft:overworld" },
-        { "x": 110.0, "y": 100.0, "z": 0.0, "yaw": 0.0, "pitch": 0.0, "dimension": "minecraft:overworld" },
-        { "x": 115.0, "y": 100.0, "z": 0.0, "yaw": 0.0, "pitch": 0.0, "dimension": "minecraft:overworld" }
+        { "x": 100.0, "y": 100.0, "z": 0.0, "yaw": 0.0, "pitch": 0.0, "dimension": "mcfeast:arena" },
+        { "x": 105.0, "y": 100.0, "z": 0.0, "yaw": 0.0, "pitch": 0.0, "dimension": "mcfeast:arena" },
+        { "x": 110.0, "y": 100.0, "z": 0.0, "yaw": 0.0, "pitch": 0.0, "dimension": "mcfeast:arena" },
+        { "x": 115.0, "y": 100.0, "z": 0.0, "yaw": 0.0, "pitch": 0.0, "dimension": "mcfeast:arena" }
       ]
     },
     "blue": {
       "displayName": "Ледяные драконы",
       "color": "AQUA",
       "spawns": [
-        { "x": -100.0, "y": 100.0, "z": 0.0, "yaw": 0.0, "pitch": 0.0, "dimension": "minecraft:overworld" },
-        { "x": -105.0, "y": 100.0, "z": 0.0, "yaw": 0.0, "pitch": 0.0, "dimension": "minecraft:overworld" },
-        { "x": -110.0, "y": 100.0, "z": 0.0, "yaw": 0.0, "pitch": 0.0, "dimension": "minecraft:overworld" },
-        { "x": -115.0, "y": 100.0, "z": 0.0, "yaw": 0.0, "pitch": 0.0, "dimension": "minecraft:overworld" }
+        { "x": -100.0, "y": 100.0, "z": 0.0, "yaw": 0.0, "pitch": 0.0, "dimension": "mcfeast:arena" },
+        { "x": -105.0, "y": 100.0, "z": 0.0, "yaw": 0.0, "pitch": 0.0, "dimension": "mcfeast:arena" },
+        { "x": -110.0, "y": 100.0, "z": 0.0, "yaw": 0.0, "pitch": 0.0, "dimension": "mcfeast:arena" },
+        { "x": -115.0, "y": 100.0, "z": 0.0, "yaw": 0.0, "pitch": 0.0, "dimension": "mcfeast:arena" }
       ]
     },
     "green": {
       "displayName": "Лесные стражи",
       "color": "DARK_GREEN",
       "spawns": [
-        { "x": 0.0, "y": 100.0, "z": 100.0, "yaw": 0.0, "pitch": 0.0, "dimension": "minecraft:overworld" },
-        { "x": 0.0, "y": 100.0, "z": 105.0, "yaw": 0.0, "pitch": 0.0, "dimension": "minecraft:overworld" },
-        { "x": 0.0, "y": 100.0, "z": 110.0, "yaw": 0.0, "pitch": 0.0, "dimension": "minecraft:overworld" },
-        { "x": 0.0, "y": 100.0, "z": 115.0, "yaw": 0.0, "pitch": 0.0, "dimension": "minecraft:overworld" }
+        { "x": 0.0, "y": 100.0, "z": 100.0, "yaw": 0.0, "pitch": 0.0, "dimension": "mcfeast:arena" },
+        { "x": 0.0, "y": 100.0, "z": 105.0, "yaw": 0.0, "pitch": 0.0, "dimension": "mcfeast:arena" },
+        { "x": 0.0, "y": 100.0, "z": 110.0, "yaw": 0.0, "pitch": 0.0, "dimension": "mcfeast:arena" },
+        { "x": 0.0, "y": 100.0, "z": 115.0, "yaw": 0.0, "pitch": 0.0, "dimension": "mcfeast:arena" }
       ]
     },
     "yellow": {
       "displayName": "Пушистые печеньки",
       "color": "YELLOW",
       "spawns": [
-        { "x": 0.0, "y": 100.0, "z": -100.0, "yaw": 0.0, "pitch": 0.0, "dimension": "minecraft:overworld" },
-        { "x": 0.0, "y": 100.0, "z": -105.0, "yaw": 0.0, "pitch": 0.0, "dimension": "minecraft:overworld" },
-        { "x": 0.0, "y": 100.0, "z": -110.0, "yaw": 0.0, "pitch": 0.0, "dimension": "minecraft:overworld" },
-        { "x": 0.0, "y": 100.0, "z": -115.0, "yaw": 0.0, "pitch": 0.0, "dimension": "minecraft:overworld" }
+        { "x": 0.0, "y": 100.0, "z": -100.0, "yaw": 0.0, "pitch": 0.0, "dimension": "mcfeast:arena" },
+        { "x": 0.0, "y": 100.0, "z": -105.0, "yaw": 0.0, "pitch": 0.0, "dimension": "mcfeast:arena" },
+        { "x": 0.0, "y": 100.0, "z": -110.0, "yaw": 0.0, "pitch": 0.0, "dimension": "mcfeast:arena" },
+        { "x": 0.0, "y": 100.0, "z": -115.0, "yaw": 0.0, "pitch": 0.0, "dimension": "mcfeast:arena" }
       ]
     }
   }

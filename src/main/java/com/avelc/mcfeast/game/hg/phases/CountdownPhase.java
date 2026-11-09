@@ -102,7 +102,7 @@ public class CountdownPhase implements GamePhase {
         game.getHudManager().broadcast(Text.literal("\n§8========================================"));
         game.getHudManager().broadcast(Text.literal("             §6§lMCFEAST - HUNGER GAMES"));
         game.getHudManager().broadcast(Text.literal("§8========================================\n"));
-        game.getHudManager().playSound(SoundEvents.UI_BUTTON_CLICK, SoundCategory.MASTER, 1.0f, 1.0f);
+        game.getHudManager().playSound(SoundEvents.UI_BUTTON_CLICK.value(), SoundCategory.MASTER, 1.0f, 1.0f);
     }
 
     @Override
@@ -151,7 +151,7 @@ public class CountdownPhase implements GamePhase {
                 0, 20, 5
         );
         game.getHudManager().broadcast(Text.literal("§eСтарт через: §c§l" + number + "..."));
-        game.getHudManager().playSound(SoundEvents.UI_BUTTON_CLICK, SoundCategory.MASTER, 2.0f, 1.2f);
+        game.getHudManager().playSound(SoundEvents.UI_BUTTON_CLICK.value(), SoundCategory.MASTER, 2.0f, 1.2f);
     }
 
     @Override

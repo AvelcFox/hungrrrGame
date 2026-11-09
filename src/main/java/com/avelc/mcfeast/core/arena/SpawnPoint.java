@@ -21,11 +21,11 @@ public class SpawnPoint {
         this.z = 0;
         this.yaw = 0;
         this.pitch = 0;
-        this.dimension = "minecraft:overworld";
+        this.dimension = "mcfeast:arena";
     }
 
     public SpawnPoint(double x, double y, double z) {
-        this(x, y, z, 0.0f, 0.0f, "minecraft:overworld");
+        this(x, y, z, 0.0f, 0.0f, "mcfeast:arena");
     }
 
     public SpawnPoint(double x, double y, double z, float yaw, float pitch, String dimension) {
@@ -34,7 +34,7 @@ public class SpawnPoint {
         this.z = z;
         this.yaw = yaw;
         this.pitch = pitch;
-        this.dimension = dimension != null ? dimension : "minecraft:overworld";
+        this.dimension = dimension != null ? dimension : "mcfeast:arena";
     }
 
     public static SpawnPoint fromPlayer(ServerPlayerEntity player) {

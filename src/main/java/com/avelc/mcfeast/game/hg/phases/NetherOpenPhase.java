@@ -66,7 +66,7 @@ public class NetherOpenPhase extends TimedPhase {
         } else if (ticksRemaining <= 100 && ticksRemaining % 20 == 0 && ticksRemaining > 0) { // 5..1 seconds
             int sec = ticksRemaining / 20;
             game.getHudManager().broadcastActionbar(Text.literal(String.format("⚠ Закрытие входа в Ад через: %d...", sec)).formatted(Formatting.RED, Formatting.BOLD));
-            game.getHudManager().playSound(SoundEvents.UI_BUTTON_CLICK, SoundCategory.MASTER, 1.5f, 1.0f);
+            game.getHudManager().playSound(SoundEvents.UI_BUTTON_CLICK.value(), SoundCategory.MASTER, 1.5f, 1.0f);
         }
     }
 
