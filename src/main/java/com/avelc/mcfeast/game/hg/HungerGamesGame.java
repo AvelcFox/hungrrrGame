@@ -16,6 +16,7 @@ import com.avelc.mcfeast.game.hg.phases.PvPPhase;
 import com.avelc.mcfeast.game.hg.phases.NetherOpenPhase;
 import com.avelc.mcfeast.game.hg.phases.PreSuddenDeathPhase;
 import com.avelc.mcfeast.game.hg.phases.SuddenDeathPhase;
+import com.avelc.mcfeast.game.hg.spectator.SpectatorManager;
 import com.avelc.mcfeast.lobby.LobbyGuiManager;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ItemStack;
@@ -33,19 +34,32 @@ import net.minecraft.world.GameRules;
 import java.util.Map;
 
 public class HungerGamesGame extends AbstractGame {
+    private static HungerGamesGame instance;
+
     private final HungerGamesConfig config;
     private final LeaderMechanic leaderMechanic;
     private final CompassTracker compassTracker;
     private final NetherPortalBlocker portalBlocker;
+    private final SpectatorManager spectatorManager;
 
     public HungerGamesGame(MinecraftServer server, ModuleManager moduleManager) {
         super("hg", "Hunger Games", server, moduleManager);
+        instance = this;
         this.config = ConfigManager.getConfig();
         this.leaderMechanic = new LeaderMechanic(this);
         this.compassTracker = new CompassTracker(this);
         this.portalBlocker = new NetherPortalBlocker(this);
+        this.spectatorManager = new SpectatorManager(this);
 
         initTeamsFromConfig();
+    }
+
+    public static HungerGamesGame getInstance() {
+        return instance;
+    }
+
+    public SpectatorManager getSpectatorManager() {
+        return spectatorManager;
     }
 
     public HungerGamesConfig getConfig() {
@@ -128,6 +142,7 @@ public class HungerGamesGame extends AbstractGame {
         server.getGameRules().get(GameRules.KEEP_INVENTORY).set(false, server);
 
         arenaManager.resetBorder();
+        spectatorManager.clearAll();
 
         SpawnPoint lobbySpawn = config.lobbySpawn != null ? config.lobbySpawn : new SpawnPoint(0.5, 65.0, 0.5, 0, 0, config.lobbyDimension);
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
@@ -169,15 +184,11 @@ public class HungerGamesGame extends AbstractGame {
                     player.changeGameMode(GameMode.SURVIVAL);
                     player.sendMessage(Text.literal("✦ Вы переподключились к матчу и телепортированы к лидеру!").formatted(Formatting.GREEN), false);
                 } else {
-                    player.changeGameMode(GameMode.SPECTATOR);
+                    spectatorManager.registerSpectator(player);
                     player.sendMessage(Text.literal("§cЛидер вашей команды погиб! Вы в режиме зрителя.").formatted(Formatting.RED), false);
                 }
             } else {
-                player.changeGameMode(GameMode.SPECTATOR);
-                ServerWorld gameWorld = arenaManager.getGameWorld();
-                if (gameWorld != null) {
-                    player.teleport(gameWorld, config.centerX, 120.0, config.centerZ, 0f, 0f);
-                }
+                spectatorManager.registerSpectator(player);
                 player.sendMessage(Text.literal("§eИдет турнирный матч. Вы переведены в режим зрителя.").formatted(Formatting.YELLOW), false);
             }
         }
@@ -187,6 +198,7 @@ public class HungerGamesGame extends AbstractGame {
     public void tick() {
         super.tick();
         leaderMechanic.tick();
+        spectatorManager.tick(server);
     }
 
     @Override

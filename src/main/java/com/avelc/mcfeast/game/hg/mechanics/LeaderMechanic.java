@@ -74,7 +74,7 @@ public class LeaderMechanic {
     public void handleDeath(ServerPlayerEntity victim) {
         GameTeam team = game.getTeamManager().getPlayerTeam(victim);
         if (team == null) {
-            victim.changeGameMode(GameMode.SPECTATOR);
+            game.getSpectatorManager().registerSpectator(victim);
             return;
         }
 
@@ -83,7 +83,7 @@ public class LeaderMechanic {
         if (team.isLeader(victimUuid)) {
             // Leader died!
             team.setLeaderUuid(null);
-            victim.changeGameMode(GameMode.SPECTATOR);
+            game.getSpectatorManager().registerSpectator(victim);
 
             Text announcement = Text.empty()
                     .append(Text.literal("\n⚡ УБИТ ЛИДЕР ").formatted(Formatting.DARK_RED, Formatting.BOLD))
@@ -113,7 +113,7 @@ public class LeaderMechanic {
                         5, 30, 5
                 );
             } else {
-                victim.changeGameMode(GameMode.SPECTATOR);
+                game.getSpectatorManager().registerSpectator(victim);
                 victim.sendMessage(Text.literal("Ваш лидер мертв или респавн отключен. Вы выбыли.").formatted(Formatting.RED), false);
             }
         }
@@ -125,14 +125,14 @@ public class LeaderMechanic {
     private void executeRespawn(ServerPlayerEntity player, GameTeam team) {
         if (!team.hasLeader()) {
             player.sendMessage(Text.literal("Лидер погиб во время отсчета.").formatted(Formatting.RED), false);
-            player.changeGameMode(GameMode.SPECTATOR);
+            game.getSpectatorManager().registerSpectator(player);
             return;
         }
 
         ServerPlayerEntity leader = game.getServer().getPlayerManager().getPlayer(team.getLeaderUuid());
         if (leader == null || leader.isSpectator()) {
             player.sendMessage(Text.literal("Лидер недоступен. Возрождение отменено.").formatted(Formatting.RED), false);
-            player.changeGameMode(GameMode.SPECTATOR);
+            game.getSpectatorManager().registerSpectator(player);
             return;
         }
 

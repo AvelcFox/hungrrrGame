@@ -240,6 +240,10 @@ public class MCFeastMod implements ModInitializer {
                     LobbyGuiManager.handleItemUse(serverPlayer, stack);
                     return TypedActionResult.success(stack);
                 }
+                if (com.avelc.mcfeast.game.hg.spectator.SpectatorManager.isSpectatorItem(stack)) {
+                    com.avelc.mcfeast.game.hg.spectator.SpectatorManager.handleItemUse(serverPlayer, stack);
+                    return TypedActionResult.success(stack);
+                }
                 boolean handled = gameManager.handlePlayerUseItem(serverPlayer, stack, hand);
                 if (handled) {
                     return TypedActionResult.success(stack);

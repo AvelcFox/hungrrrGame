@@ -23,6 +23,8 @@
   "debugMode": false,
   "debugPhaseSeconds": 10,
   "respawnDelaySeconds": 5,
+  "spectatorMode": "FIRST_PERSON",
+  "spectatorLockFirstPerson": true,
   "serverReplayModuleEnabled": true,
   "polymerModuleEnabled": false,
   "replayMode": "ARENA_CHUNKS",

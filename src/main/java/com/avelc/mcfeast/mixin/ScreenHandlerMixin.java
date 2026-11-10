@@ -1,5 +1,6 @@
 package com.avelc.mcfeast.mixin;
 
+import com.avelc.mcfeast.game.hg.spectator.SpectatorManager;
 import com.avelc.mcfeast.lobby.LobbyGuiManager;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -29,21 +30,27 @@ public abstract class ScreenHandlerMixin {
 
         // 1. Check cursor item
         ItemStack cursor = this.getCursorStack();
-        if (cursor != null && !cursor.isEmpty() && LobbyGuiManager.isLobbyItem(cursor)) {
-            ci.cancel();
-            spe.networkHandler.sendPacket(new ScreenHandlerSlotUpdateS2CPacket(
-                    ScreenHandlerSlotUpdateS2CPacket.UPDATE_CURSOR_SYNC_ID, handler.nextRevision(), -1, ItemStack.EMPTY
-            ));
-            handler.syncState();
-            spe.playerScreenHandler.syncState();
-            LobbyGuiManager.handleItemUse(spe, cursor);
-            return;
+        if (cursor != null && !cursor.isEmpty()) {
+            if (LobbyGuiManager.isLobbyItem(cursor) || SpectatorManager.isSpectatorItem(cursor)) {
+                ci.cancel();
+                spe.networkHandler.sendPacket(new ScreenHandlerSlotUpdateS2CPacket(
+                        ScreenHandlerSlotUpdateS2CPacket.UPDATE_CURSOR_SYNC_ID, handler.nextRevision(), -1, ItemStack.EMPTY
+                ));
+                handler.syncState();
+                spe.playerScreenHandler.syncState();
+                if (LobbyGuiManager.isLobbyItem(cursor)) {
+                    LobbyGuiManager.handleItemUse(spe, cursor);
+                } else {
+                    SpectatorManager.handleItemUse(spe, cursor);
+                }
+                return;
+            }
         }
 
         // 2. Check hotbar swap (actionType == SWAP with number keys 1..9 or offhand)
         if (actionType == SlotActionType.SWAP && button >= 0 && button < 9) {
             ItemStack hotbarStack = spe.getInventory().getStack(button);
-            if (LobbyGuiManager.isLobbyItem(hotbarStack)) {
+            if (LobbyGuiManager.isLobbyItem(hotbarStack) || SpectatorManager.isSpectatorItem(hotbarStack)) {
                 ci.cancel();
                 handler.syncState();
                 spe.playerScreenHandler.syncState();
@@ -54,11 +61,19 @@ public abstract class ScreenHandlerMixin {
         // 3. Check clicked slot item
         if (slotIndex >= 0 && slotIndex < handler.slots.size()) {
             Slot slot = this.getSlot(slotIndex);
-            if (slot != null && slot.hasStack() && LobbyGuiManager.isLobbyItem(slot.getStack())) {
-                ci.cancel();
-                handler.syncState();
-                spe.playerScreenHandler.syncState();
-                LobbyGuiManager.handleItemUse(spe, slot.getStack());
+            if (slot != null && slot.hasStack()) {
+                ItemStack stack = slot.getStack();
+                if (LobbyGuiManager.isLobbyItem(stack)) {
+                    ci.cancel();
+                    handler.syncState();
+                    spe.playerScreenHandler.syncState();
+                    LobbyGuiManager.handleItemUse(spe, stack);
+                } else if (SpectatorManager.isSpectatorItem(stack)) {
+                    ci.cancel();
+                    handler.syncState();
+                    spe.playerScreenHandler.syncState();
+                    SpectatorManager.handleItemUse(spe, stack);
+                }
             }
         }
     }

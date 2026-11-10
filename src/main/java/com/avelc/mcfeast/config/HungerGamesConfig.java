@@ -30,6 +30,10 @@ public class HungerGamesConfig {
     public boolean serverReplayModuleEnabled = true;
     public boolean polymerModuleEnabled = false;
 
+    // Spectator settings: FIRST_PERSON (locks to alive players, no noclip through blocks), GHOST_ADVENTURE (solid block flight), VANILLA
+    public String spectatorMode = "FIRST_PERSON";
+    public boolean spectatorLockFirstPerson = true;
+
     // Replay options: "ARENA_CHUNKS" (1 unified arena file), "MASTER_CAMERA" (1 spectator bot file), "ALL_PLAYERS" (32 POV files), "HYBRID"
     public String replayMode = "ARENA_CHUNKS";
     public String replayMasterName = "Feast_Match";
