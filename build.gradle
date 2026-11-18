@@ -24,6 +24,10 @@ repositories {
         name = "Modrinth"
         url = "https://api.modrinth.com/maven"
     }
+    maven {
+        name = "henkelmax.public"
+        url = "https://maven.maxhenkel.de/repository/public"
+    }
 }
 
 dependencies {
@@ -35,7 +39,18 @@ dependencies {
     // Fabric API
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
+    // Simple Voice Chat API (Optional compile-time and test dependency)
+    compileOnly "de.maxhenkel.voicechat:voicechat-api:2.5.36"
+    testImplementation "de.maxhenkel.voicechat:voicechat-api:2.5.36"
+
     // GSON is bundled with Minecraft server
+
+    testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
 }
 
 processResources {

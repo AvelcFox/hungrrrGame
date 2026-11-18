@@ -20,3 +20,10 @@ run/
 # OS
 .DS_Store
 Thumbs.db
+
+# Replays
+replays/
+
+# Logs
+logs/
+*.log

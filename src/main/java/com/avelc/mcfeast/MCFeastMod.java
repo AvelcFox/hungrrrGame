@@ -1,5 +1,7 @@
 package com.avelc.mcfeast;
 
+import com.avelc.cgc.platform.fabric.CGCCommand;
+import com.avelc.cgc.platform.fabric.CGCFabricAdapter;
 import com.avelc.mcfeast.command.HungerGamesCommand;
 import com.avelc.mcfeast.config.ConfigManager;
 import com.avelc.mcfeast.config.HungerGamesConfig;
@@ -54,20 +56,26 @@ public class MCFeastMod implements ModInitializer {
 
         gameManager = new GameManager(moduleManager);
 
+        // Initialize Competitive Game Core (CGC) Platform Adapter
+        CGCFabricAdapter cgcAdapter = new CGCFabricAdapter();
+
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             HungerGamesCommand.register(dispatcher);
+            CGCCommand.register(dispatcher);
         });
 
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            cgcAdapter.onServerStart(server);
             HungerGamesGame hg = new HungerGamesGame(server, moduleManager);
             gameManager.registerGame(hg);
             gameManager.setActiveGame(hg);
 
             moduleManager.onServerStart(server);
-            LOGGER.info("MCFeast Core and Hunger Games initialized for server.");
+            LOGGER.info("MCFeast Core, Competitive Game Core (CGC) and Hunger Games initialized for server.");
         });
 
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            cgcAdapter.onServerStop(server);
             if (gameManager.getActiveGame() != null && gameManager.getActiveGame().isRunning()) {
                 gameManager.getActiveGame().stop();
             }
@@ -76,6 +84,7 @@ public class MCFeastMod implements ModInitializer {
 
         // Smart Lobby upkeep & Game Tick (FurGame architecture)
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            cgcAdapter.onServerTick(server);
             gameManager.tick(server);
 
             if (gameManager.getActiveGame() instanceof HungerGamesGame hg) {
@@ -157,6 +166,7 @@ public class MCFeastMod implements ModInitializer {
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayerEntity player = handler.getPlayer();
+            cgcAdapter.handlePlayerJoin(player);
             gameManager.handlePlayerJoin(player);
             if (gameManager.getActiveGame() instanceof HungerGamesGame hg && !hg.isRunning()) {
                 LobbyGuiManager.giveLobbyItems(player);
@@ -164,6 +174,7 @@ public class MCFeastMod implements ModInitializer {
         });
 
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            cgcAdapter.handlePlayerDisconnect(handler.getPlayer());
             gameManager.handlePlayerDisconnect(handler.getPlayer());
         });
 
@@ -191,6 +202,9 @@ public class MCFeastMod implements ModInitializer {
                         return false;
                     }
                 }
+                if (cgcAdapter.getWorldRecordingAdapter() != null) {
+                    cgcAdapter.getWorldRecordingAdapter().recordBlockChange(pos.getX(), pos.getY(), pos.getZ(), "minecraft:air", state.getBlock().toString());
+                }
             }
             return true;
         });
@@ -203,12 +217,22 @@ public class MCFeastMod implements ModInitializer {
                         return ActionResult.FAIL;
                     }
                 }
+                if (cgcAdapter.getWorldRecordingAdapter() != null) {
+                    ItemStack stack = player.getStackInHand(hand);
+                    if (!stack.isEmpty() && stack.getItem() instanceof net.minecraft.item.BlockItem bi) {
+                        net.minecraft.util.math.BlockPos target = hitResult.getBlockPos().offset(hitResult.getSide());
+                        cgcAdapter.getWorldRecordingAdapter().recordBlockChange(target.getX(), target.getY(), target.getZ(), bi.getBlock().toString(), "minecraft:air");
+                    }
+                }
             }
             return ActionResult.PASS;
         });
 
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
             if (entity instanceof ServerPlayerEntity victim) {
+                if (cgcAdapter.getWorldRecordingAdapter() != null) {
+                    cgcAdapter.getWorldRecordingAdapter().recordEntityAnimation(victim.getId(), com.avelc.cgc.core.events.world.EntityAnimationEvent.TAKE_DAMAGE);
+                }
                 // Protect Lobby world: complete damage immunity in Lobby
                 if (gameManager.getActiveGame() instanceof HungerGamesGame hg) {
                     if (hg.getArenaManager().isLobbyWorld(victim.getServerWorld())) {
@@ -229,6 +253,8 @@ public class MCFeastMod implements ModInitializer {
 
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
             if (entity instanceof ServerPlayerEntity player) {
+                ServerPlayerEntity killer = damageSource.getAttacker() instanceof ServerPlayerEntity k ? k : null;
+                cgcAdapter.handlePlayerDeath(player, killer);
                 gameManager.handlePlayerDeath(player);
             }
         });

@@ -16,6 +16,9 @@
   "entrypoints": {
     "main": [
       "com.avelc.mcfeast.MCFeastMod"
+    ],
+    "voicechat": [
+      "com.avelc.cgc.platform.fabric.voice.SimpleVoiceChatPlugin"
     ]
   },
   "mixins": [
@@ -28,6 +31,7 @@
     "fabric-api": "*"
   },
   "suggests": {
+    "voicechat": "*",
     "server-replay": "*",
     "polymer-core": "*"
   }
