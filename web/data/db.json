@@ -1,0 +1,232 @@
+{
+  "seasons": [
+    {
+      "id": "season-1",
+      "name": "Сезон 1: Возрождение Арены",
+      "description": "Первый официальный соревновательный сезон по Hunger Games CGC Core с командным рейтингом и денежными призами.",
+      "startDate": "2026-11-01T00:00:00Z",
+      "endDate": "2026-12-31T23:59:59Z",
+      "status": "active"
+    },
+    {
+      "id": "season-2",
+      "name": "Сезон 2: Ледяной Шторм",
+      "description": "Зимний турнирный цикл с обновленной механикой сужения арены и особыми порталами Незера.",
+      "startDate": "2027-01-15T00:00:00Z",
+      "endDate": "2027-03-01T23:59:59Z",
+      "status": "upcoming"
+    }
+  ],
+  "tournaments": [
+    {
+      "id": "cgc-hg-open-1",
+      "seasonId": "season-1",
+      "title": "Hunger Games Open Cup #1 (Squad 4x4)",
+      "gameMode": "Hunger Games (CGC Core)",
+      "format": "squad4",
+      "teamSize": 4,
+      "status": "registration_open",
+      "maxSlots": 16,
+      "prizePool": "40 000 ₽ + CGC Champion Trophy",
+      "startDate": "2026-11-28T18:00:00Z",
+      "rules": "Режим 4х4. Мирное время 5 минут. Механика лидеров: пока жив капитан, возрождение 5 секунд. Незер открывается на 10-й минуте. Судная ночь на 25-й минуте.",
+      "bannerGradient": "from-amber-600 via-red-600 to-purple-900",
+      "createdAt": "2026-11-10T12:00:00Z"
+    },
+    {
+      "id": "cgc-solo-masters-1",
+      "seasonId": "season-1",
+      "title": "CGC Solo Masters: Battle Royale",
+      "gameMode": "Hunger Games Solo",
+      "format": "solo",
+      "teamSize": 1,
+      "status": "registration_open",
+      "maxSlots": 32,
+      "prizePool": "20 000 ₽ + Личный титул «Master of Arena»",
+      "startDate": "2026-11-25T17:00:00Z",
+      "rules": "Соло-формат. Любой тиминг строго запрещен и карается баном. Зона сужается до 50 блоков в финале.",
+      "bannerGradient": "from-cyan-600 via-blue-700 to-indigo-950",
+      "createdAt": "2026-11-12T14:30:00Z"
+    },
+    {
+      "id": "cgc-duo-clash-1",
+      "seasonId": "season-1",
+      "title": "Duo Survival Clash (2x2)",
+      "gameMode": "Hunger Games Duo",
+      "format": "duo",
+      "teamSize": 2,
+      "status": "in_progress",
+      "maxSlots": 12,
+      "prizePool": "15 000 ₽",
+      "startDate": "2026-11-20T16:00:00Z",
+      "rules": "Формат парных дуо. Компас наводит на напарника. При гибели напарника респавн 5 секунд, если жив второй.",
+      "bannerGradient": "from-emerald-600 via-teal-700 to-slate-950",
+      "createdAt": "2026-11-05T10:00:00Z"
+    }
+  ],
+  "applications": [
+    {
+      "id": "app-1",
+      "tournamentId": "cgc-hg-open-1",
+      "type": "team",
+      "teamName": "Shadow Hunters",
+      "captainNickname": "DarkWarrior",
+      "captainDiscord": "darkwarrior#1337",
+      "captainContact": "Telegram: @darkwarrior",
+      "members": [
+        "FrostBite",
+        "GhostBlade",
+        "SniperPro"
+      ],
+      "substitutes": [
+        "ReserveX"
+      ],
+      "status": "approved",
+      "submittedAt": "2026-11-14T11:20:00Z",
+      "notes": "Опыт турниров 2 года, сыгранный сквад."
+    },
+    {
+      "id": "app-2",
+      "tournamentId": "cgc-hg-open-1",
+      "type": "team",
+      "teamName": "Iron Vanguard",
+      "captainNickname": "IronGamer",
+      "captainDiscord": "irongamer#9981",
+      "captainContact": "TG: @iron_lead",
+      "members": [
+        "ShieldMaster",
+        "AxeKing",
+        "HealerMax"
+      ],
+      "substitutes": [],
+      "status": "approved",
+      "submittedAt": "2026-11-15T15:45:00Z",
+      "notes": ""
+    },
+    {
+      "id": "app-3",
+      "tournamentId": "cgc-hg-open-1",
+      "type": "team",
+      "teamName": "Cyber Phoenix",
+      "captainNickname": "PhoenixLeader",
+      "captainDiscord": "phoenix#4040",
+      "captainContact": "@phoenix_cgc",
+      "members": [
+        "FlameBoy",
+        "AshMaker",
+        "SolarStrike"
+      ],
+      "substitutes": [
+        "Ember"
+      ],
+      "status": "pending",
+      "submittedAt": "2026-11-18T19:10:00Z",
+      "notes": "Подали заявку в резервный список."
+    },
+    {
+      "id": "app-4",
+      "tournamentId": "cgc-solo-masters-1",
+      "type": "solo",
+      "teamName": "ViperX",
+      "captainNickname": "ViperX",
+      "captainDiscord": "viperx#0001",
+      "captainContact": "@viper_play",
+      "members": [],
+      "substitutes": [],
+      "status": "approved",
+      "submittedAt": "2026-11-16T12:00:00Z"
+    },
+    {
+      "id": "app-5",
+      "tournamentId": "cgc-solo-masters-1",
+      "type": "solo",
+      "teamName": "NightRider",
+      "captainNickname": "NightRider",
+      "captainDiscord": "nightrider#5555",
+      "members": [],
+      "substitutes": [],
+      "status": "pending",
+      "submittedAt": "2026-11-19T08:30:00Z"
+    },
+    {
+      "id": "app-1795165738281",
+      "tournamentId": "cgc-hg-open-1",
+      "type": "team",
+      "teamName": "CleanSquad",
+      "captainNickname": "CleanLeader",
+      "captainDiscord": "leader#1234",
+      "members": [
+        "Mate1",
+        "Mate2",
+        "Mate3"
+      ],
+      "substitutes": [],
+      "status": "pending",
+      "submittedAt": "2026-11-20T09:08:58.281Z"
+    }
+  ],
+  "bans": [
+    {
+      "id": "ban-1",
+      "nickname": "XRayMaster99",
+      "uuid": "4f2e8b11-92b1-4f1a-b333-662ad7710001",
+      "reason": "Использование стороннего ПО (KillAura, X-Ray) на квалификации",
+      "bannedBy": "CGC-Anticheat / HeadAdmin",
+      "bannedAt": "2026-11-08T14:15:00Z",
+      "evidence": "Реплей cgc-match-4819.dat (таймкод 12:44)",
+      "active": true
+    },
+    {
+      "id": "ban-2",
+      "nickname": "ToxicBoi",
+      "uuid": "8a1290bb-1133-4cc0-9ef2-111188330002",
+      "reason": "Грубые оскорбления участников, неспортивное поведение и саботаж матча",
+      "bannedBy": "Admin_Raven",
+      "bannedAt": "2026-11-11T19:40:00Z",
+      "evidence": "Логи глобального чата и жалобы капитанов",
+      "active": true
+    },
+    {
+      "id": "ban-3",
+      "nickname": "FlyHacker_OG",
+      "uuid": "2b77a001-44ff-4201-9988-554433221100",
+      "reason": "Модифицированный клиент (Fly / Packet Exploit)",
+      "bannedBy": "Chief_Judge",
+      "bannedAt": "2026-10-29T21:10:00Z",
+      "evidence": "Серверный реплей #102",
+      "active": true
+    }
+  ],
+  "timeouts": [
+    {
+      "id": "timeout-1",
+      "nickname": "RageQuitter",
+      "uuid": "99aa88bb-1122-3344-5566-778899aabbcc",
+      "reason": "Умышленный лив во время активного матча (дисквалификация на 7 дней)",
+      "issuedBy": "TournamentRef_Alex",
+      "issuedAt": "2026-11-18T16:00:00Z",
+      "expiresAt": "2026-11-25T16:00:00Z",
+      "active": true
+    },
+    {
+      "id": "timeout-2",
+      "nickname": "LateArrival",
+      "uuid": "33bb44cc-55dd-66ee-77ff-889900aabbcc",
+      "reason": "Опоздание на сбор лобби более чем на 15 минут",
+      "issuedBy": "Admin_Raven",
+      "issuedAt": "2026-11-19T10:00:00Z",
+      "expiresAt": "2026-11-22T10:00:00Z",
+      "active": true
+    },
+    {
+      "id": "timeout-3",
+      "nickname": "ChatSpammer",
+      "uuid": "11223344-5566-7788-99aa-bbccddeeff00",
+      "reason": "Флуд и спам в официальном Discord турнира",
+      "issuedBy": "Moderator_K",
+      "issuedAt": "2026-11-10T12:00:00Z",
+      "expiresAt": "2026-11-13T12:00:00Z",
+      "active": false
+    }
+  ]
+}
